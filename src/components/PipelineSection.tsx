@@ -10,7 +10,7 @@ export const PipelineSection: React.FC = () => {
   const reduceMotion = useReducedMotion();
 
   return (
-    <section id="pipeline" className="relative border-t border-slate-900/90 py-20 sm:py-24">
+    <section id="pipeline" className="relative bg-[#ECFDF5]/65 py-20 sm:py-24">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <SectionHeader
           eyebrow="Inference Workflow"
@@ -18,8 +18,8 @@ export const PipelineSection: React.FC = () => {
           description="Every message passes through eight deterministic stages from raw input to final verdict. Select any stage below to inspect its data transformation and numerical safeguards."
         />
 
-        {/* Horizontal Animated 8-Stage Pipeline */}
-        <div className="cyber-panel rounded-3xl p-5 sm:p-6">
+        {/* Horizontal 8-Stage Pipeline */}
+        <div className="studio-card rounded-3xl p-5 sm:p-6">
           <div className="flex items-stretch gap-2 overflow-x-auto pb-3">
             {PIPELINE_STAGES.map((stage, idx) => {
               const isActive = idx === activeIndex;
@@ -29,31 +29,27 @@ export const PipelineSection: React.FC = () => {
                     type="button"
                     onClick={() => setActiveIndex(idx)}
                     aria-pressed={isActive}
-                    className={`pressable relative flex min-w-[138px] flex-1 cursor-pointer flex-col justify-between rounded-xl border p-3.5 text-left ${
+                    className={`pressable relative flex min-w-[138px] flex-1 cursor-pointer flex-col justify-between rounded-2xl border p-3.5 text-left ${
                       isActive
-                        ? 'border-cyan-400/65 bg-cyan-500/16 shadow-[0_8px_22px_-8px_rgba(34,211,238,0.4)]'
-                        : 'border-slate-800/90 bg-[#060912]/90 hover:border-slate-700 hover:bg-slate-900/85'
+                        ? 'border-[#0F172A] bg-[#0F172A] text-white shadow-md'
+                        : 'border-slate-200 bg-[#F8FAFC] text-slate-800 hover:border-slate-300 hover:bg-slate-100'
                     }`}
                   >
                     <div className="mb-2 flex items-center justify-between">
                       <span
-                        className={`tabular font-mono text-[11px] font-semibold ${
-                          isActive ? 'text-cyan-300' : 'text-slate-400'
+                        className={`tabular text-[11px] font-bold ${
+                          isActive ? 'text-emerald-300' : 'text-slate-500'
                         }`}
                       >
                         0{stage.index}
                       </span>
-                      {isActive && (
-                        <span className="h-2 w-2 rounded-full bg-cyan-400 shadow-[0_0_8px_rgba(34,211,238,0.9)]" />
-                      )}
+                      {isActive && <span className="h-2 w-2 rounded-full bg-emerald-400" />}
                     </div>
-                    <div className="text-xs font-semibold text-white">
-                      {stage.shortTitle}
-                    </div>
+                    <div className="text-xs font-bold">{stage.shortTitle}</div>
                   </button>
 
                   {idx < PIPELINE_STAGES.length - 1 && (
-                    <div className="flex shrink-0 items-center justify-center text-cyan-400/70">
+                    <div className="flex shrink-0 items-center justify-center text-slate-400">
                       {reduceMotion ? (
                         <ChevronRight className="h-4 w-4" />
                       ) : (
@@ -81,92 +77,94 @@ export const PipelineSection: React.FC = () => {
             initial={{ opacity: 0, y: 6 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.2, ease: [0.23, 1, 0.32, 1] }}
-            className="mt-5 rounded-2xl border border-slate-800/90 bg-[#050811] p-5 sm:p-6"
+            className="mt-5 rounded-2xl border border-slate-200 bg-[#F8FAFC] p-5 sm:p-6"
           >
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800/80 pb-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3">
               <div>
-                <span className="tabular font-mono text-xs text-cyan-400">
-                  STAGE 0{activeStage.index} / 08
+                <span className="tabular text-xs font-bold text-emerald-700 uppercase">
+                  Stage 0{activeStage.index} / 08
                 </span>
-                <h3 className="text-xl font-bold text-white">{activeStage.title}</h3>
+                <h3 className="text-xl font-extrabold text-slate-900">
+                  {activeStage.title}
+                </h3>
               </div>
-              <span className="rounded-lg border border-slate-800 bg-slate-900 px-3 py-1 font-mono text-[11px] text-slate-300">
+              <span className="rounded-full border border-slate-200 bg-white px-3 py-1 text-[11px] font-semibold text-slate-600">
                 Interactive Stage Debugger
               </span>
             </div>
 
-            <p className="mt-3 text-sm text-slate-300">{activeStage.summary}</p>
+            <p className="mt-3 text-sm text-slate-700">{activeStage.summary}</p>
 
             <div className="mt-4 grid gap-4 md:grid-cols-2">
-              <div className="rounded-xl border border-slate-800 bg-slate-950/80 p-4">
-                <div className="mb-1.5 font-mono text-[10px] tracking-wider text-slate-400 uppercase">
+              <div className="rounded-xl border border-slate-200 bg-white p-4">
+                <div className="mb-1.5 text-[11px] font-bold tracking-wider text-slate-500 uppercase">
                   Stage Input
                 </div>
-                <div className="font-mono text-xs text-slate-200 break-words">
+                <div className="font-mono text-xs text-slate-800 break-words">
                   {activeStage.inputSample}
                 </div>
               </div>
-              <div className="rounded-xl border border-cyan-500/30 bg-cyan-950/20 p-4">
-                <div className="mb-1.5 font-mono text-[10px] tracking-wider text-cyan-300 uppercase">
+              <div className="rounded-xl border border-emerald-200 bg-[#ECFDF5] p-4">
+                <div className="mb-1.5 text-[11px] font-bold tracking-wider text-emerald-800 uppercase">
                   Stage Output
                 </div>
-                <div className="font-mono text-xs text-cyan-100 break-words">
+                <div className="font-mono text-xs font-semibold text-emerald-950 break-words">
                   {activeStage.outputSample}
                 </div>
               </div>
             </div>
 
-            <p className="mt-4 text-xs leading-relaxed text-slate-300">
-              <span className="font-semibold text-white">Engineering Detail: </span>
+            <p className="mt-4 text-xs leading-relaxed text-slate-600">
+              <strong className="text-slate-900">Engineering Detail: </strong>
               {activeStage.technicalNote}
             </p>
           </motion.div>
         </div>
 
-        {/* Numerical Safety Cards */}
+        {/* Colorful Numerical Safety Blocks */}
         <div className="mt-8 grid gap-5 md:grid-cols-3">
-          <div className="glass-card glass-card-hover rounded-2xl p-5">
-            <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl border border-blue-500/30 bg-blue-500/15 text-blue-300">
+          <div className="studio-card-hover rounded-2xl border border-indigo-200 bg-[#EEF2FF] p-6">
+            <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-600 text-white">
               <Sigma className="h-5 w-5" />
             </div>
-            <h3 className="text-base font-semibold text-white">Log Probabilities</h3>
-            <p className="mt-2 text-xs leading-relaxed text-slate-300">
+            <h3 className="text-base font-bold text-slate-900">Log Probabilities</h3>
+            <p className="mt-2 text-xs leading-relaxed text-slate-700">
               Multiplying dozens of small token probabilities collapses IEEE-754 doubles toward
               zero. Converting products into sums of logarithms preserves precision across
               arbitrarily long emails:
             </p>
-            <div className="mt-3 rounded-lg border border-slate-800 bg-[#050811] px-3 py-2 font-mono text-[11px] text-cyan-300">
+            <div className="mt-3 rounded-xl bg-white px-3.5 py-2.5 font-mono text-[11px] font-semibold text-indigo-900 ring-1 ring-indigo-200">
               log P(c) + Σ count(wᵢ) · log P(wᵢ | c)
             </div>
           </div>
 
-          <div className="glass-card glass-card-hover rounded-2xl p-5">
-            <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl border border-cyan-500/30 bg-cyan-500/15 text-cyan-300">
+          <div className="studio-card-hover rounded-2xl border border-emerald-200 bg-white p-6">
+            <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-600 text-white">
               <Shield className="h-5 w-5" />
             </div>
-            <h3 className="text-base font-semibold text-white">Laplace Smoothing</h3>
-            <p className="mt-2 text-xs leading-relaxed text-slate-300">
+            <h3 className="text-base font-bold text-slate-900">Laplace Smoothing</h3>
+            <p className="mt-2 text-xs leading-relaxed text-slate-700">
               Adds a pseudocount α (typically α = 1.0) to every token frequency in the
               vocabulary |V|, regularizing rare words and ensuring smooth likelihood estimates:
             </p>
-            <div className="mt-3 rounded-lg border border-slate-800 bg-[#050811] px-3 py-2 font-mono text-[11px] text-cyan-300">
+            <div className="mt-3 rounded-xl bg-[#ECFDF5] px-3.5 py-2.5 font-mono text-[11px] font-semibold text-emerald-950 ring-1 ring-emerald-200">
               P(wᵢ | c) = (count(wᵢ, c) + α) / (N_c + α · |V|)
             </div>
           </div>
 
-          <div className="glass-card glass-card-hover rounded-2xl p-5">
-            <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl border border-blue-400/30 bg-blue-500/12 text-blue-200">
+          <div className="studio-card-hover rounded-2xl border border-amber-200 bg-[#FFFBEB] p-6">
+            <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-amber-600 text-white">
               <Ban className="h-5 w-5" />
             </div>
-            <h3 className="text-base font-semibold text-white">
+            <h3 className="text-base font-bold text-slate-900">
               Zero-Probability Prevention
             </h3>
-            <p className="mt-2 text-xs leading-relaxed text-slate-300">
+            <p className="mt-2 text-xs leading-relaxed text-slate-700">
               Without smoothing, a single unseen token yields P(w | c) = 0, wiping out the
               entire posterior score regardless of other evidence. Smoothing + log-sum-exp
               eliminates undefined log(0) faults.
             </p>
-            <div className="mt-3 rounded-lg border border-slate-800 bg-[#050811] px-3 py-2 font-mono text-[11px] text-blue-300">
+            <div className="mt-3 rounded-xl bg-white px-3.5 py-2.5 font-mono text-[11px] font-semibold text-amber-950 ring-1 ring-amber-200">
               unseen token ⇒ α / (N_c + α · |V|) &gt; 0
             </div>
           </div>

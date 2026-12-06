@@ -32,6 +32,8 @@ const COMPONENT_CARDS = [
     num: '01',
     title: 'Client Application',
     role: 'Stub Invocation',
+    bg: 'bg-[#EEF2FF] border-indigo-200',
+    tag: 'bg-indigo-600 text-white',
     detail:
       'Constructs message payloads, validates constraints, and executes classify(message) on the remote proxy reference.',
   },
@@ -39,6 +41,8 @@ const COMPONENT_CARDS = [
     num: '02',
     title: 'Java RMI Registry',
     role: 'Service Discovery',
+    bg: 'bg-[#F0F9FF] border-sky-200',
+    tag: 'bg-sky-700 text-white',
     detail:
       'Runs on port 1099 (default) to map symbolic names like "SpamService" to active remote classifier stubs.',
   },
@@ -46,6 +50,8 @@ const COMPONENT_CARDS = [
     num: '03',
     title: 'Remote Interface (SpamService)',
     role: 'Distributed Contract',
+    bg: 'bg-[#FFFBEB] border-amber-200',
+    tag: 'bg-amber-600 text-white',
     detail:
       'Extends java.rmi.Remote and declares RemoteException-aware method signatures shared by client and server JVMs.',
   },
@@ -53,6 +59,8 @@ const COMPONENT_CARDS = [
     num: '04',
     title: 'Classifier Server Instances',
     role: 'Modular Workers',
+    bg: 'bg-[#ECFDF5] border-emerald-200',
+    tag: 'bg-emerald-700 text-white',
     detail:
       'Stateless remote server JVMs exporting UnicastRemoteObject stubs to handle concurrent classification traffic.',
   },
@@ -60,6 +68,8 @@ const COMPONENT_CARDS = [
     num: '05',
     title: 'Naive Bayes Model',
     role: 'Hasnain-NB Scoring',
+    bg: 'bg-[#FFF1F2] border-rose-200',
+    tag: 'bg-rose-600 text-white',
     detail:
       'Computes Laplace-smoothed word likelihoods in log space to score incoming token distributions.',
   },
@@ -67,6 +77,8 @@ const COMPONENT_CARDS = [
     num: '06',
     title: 'Result Aggregation',
     role: 'Verdict Synthesis',
+    bg: 'bg-[#F1F5F9] border-slate-300',
+    tag: 'bg-[#0F172A] text-white',
     detail:
       'Normalizes posteriors or reconciles responses from multiple worker nodes into a deterministic SPAM/HAM decision.',
   },
@@ -110,26 +122,26 @@ export const ArchitectureSection: React.FC = () => {
   };
 
   return (
-    <section id="architecture" className="relative border-t border-slate-900/90 py-20 sm:py-24">
+    <section id="architecture" className="relative bg-white py-20 sm:py-24">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <SectionHeader
           eyebrow="Distributed Topology"
           title="Java RMI System Architecture"
-          badge="CONCEPTUAL ARCHITECTURE"
-          description="Modular remote classification powered by Java Remote Method Invocation. Click any layer in the transmission path or simulate a request packet trace to inspect how messages move from client to final verdict."
+          badge="Conceptual Architecture"
+          description="Modular remote classification powered by Java Remote Method Invocation. Click any stage in the flow or simulate packet transmission to inspect how requests travel from client to verdict."
         />
 
-        <div className="cyber-panel overflow-hidden rounded-3xl">
-          <div className="grid divide-y divide-slate-800/80 lg:grid-cols-12 lg:divide-x lg:divide-y-0">
-            {/* Left: Interactive Vertical Topology Conduit */}
-            <div className="p-6 lg:col-span-6">
-              <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-slate-800/80 pb-4">
+        <div className="overflow-hidden rounded-3xl border border-slate-200 bg-[#F8FAFC] shadow-[0_20px_50px_-24px_rgba(15,23,42,0.12)]">
+          <div className="grid divide-y divide-slate-200 lg:grid-cols-12 lg:divide-x lg:divide-y-0">
+            {/* Left: Interactive Vertical Flow */}
+            <div className="bg-white p-6 lg:col-span-6">
+              <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-4">
                 <div>
-                  <span className="font-mono text-xs font-semibold tracking-wider text-slate-200 uppercase">
+                  <span className="text-xs font-bold tracking-wide text-slate-900 uppercase">
                     RMI Execution Flow
                   </span>
-                  <p className="text-xs text-slate-400">
-                    Click any layer to inspect · Simulate JRMP packet transmission
+                  <p className="text-xs text-slate-500">
+                    Click any node to inspect · Simulate JRMP packet transmission
                   </p>
                 </div>
 
@@ -137,11 +149,11 @@ export const ArchitectureSection: React.FC = () => {
                   type="button"
                   onClick={handleSimulateFlow}
                   disabled={simulatingStep !== null}
-                  className="pressable inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-xl bg-cyan-400/15 px-3.5 py-1.5 font-mono text-xs font-semibold text-cyan-200 ring-1 ring-cyan-400/40 hover:bg-cyan-400/25 disabled:cursor-not-allowed disabled:opacity-60"
+                  className="btn-dark inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-xl px-4 py-1.5 text-xs font-semibold disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   <Play className="h-3.5 w-3.5" />
                   <span>
-                    {simulatingStep !== null ? 'Transmitting Packet…' : 'Simulate Flow'}
+                    {simulatingStep !== null ? 'Transmitting…' : 'Simulate Flow'}
                   </span>
                 </button>
               </div>
@@ -158,48 +170,62 @@ export const ArchitectureSection: React.FC = () => {
                         type="button"
                         onClick={() => setSelectedNode(node)}
                         aria-pressed={isSelected}
-                        className={`pressable group relative flex w-full cursor-pointer items-center justify-between rounded-xl border px-4 py-3 text-left ${
+                        className={`pressable group relative flex w-full cursor-pointer items-center justify-between rounded-2xl border px-4 py-3 text-left ${
                           isSelected || isPulsing
-                            ? 'border-cyan-400/65 bg-cyan-500/14 shadow-[0_8px_24px_-8px_rgba(34,211,238,0.4)]'
-                            : 'border-slate-800/90 bg-[#060912]/90 hover:border-slate-700 hover:bg-slate-900/85'
+                            ? 'border-[#0F172A] bg-[#0F172A] text-white shadow-md'
+                            : 'border-slate-200 bg-[#F8FAFC] text-slate-900 hover:border-slate-300 hover:bg-slate-100/80'
                         }`}
                       >
                         <div className="flex items-center gap-3.5">
                           <div
-                            className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border transition-colors duration-150 ${
+                            className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl transition-colors duration-150 ${
                               isSelected || isPulsing
-                                ? 'border-cyan-400/50 bg-cyan-500/20 text-cyan-300'
-                                : 'border-slate-800 bg-slate-900 text-slate-300 group-hover:text-cyan-300'
+                                ? 'bg-indigo-500 text-white'
+                                : 'bg-white text-slate-700 ring-1 ring-slate-200'
                             }`}
                           >
                             <Icon className="h-5 w-5" />
                           </div>
                           <div>
                             <div className="flex items-center gap-2">
-                              <span className="tabular font-mono text-[10px] font-semibold text-cyan-400">
+                              <span
+                                className={`tabular text-[11px] font-bold ${
+                                  isSelected || isPulsing ? 'text-sky-300' : 'text-indigo-600'
+                                }`}
+                              >
                                 {node.step}
                               </span>
-                              <span className="text-sm font-semibold text-white">
-                                {node.title}
-                              </span>
+                              <span className="text-sm font-bold">{node.title}</span>
                             </div>
-                            <div className="text-xs text-slate-400">{node.subtitle}</div>
+                            <div
+                              className={`text-xs ${
+                                isSelected || isPulsing ? 'text-slate-300' : 'text-slate-500'
+                              }`}
+                            >
+                              {node.subtitle}
+                            </div>
                           </div>
                         </div>
 
-                        <span className="hidden rounded-md border border-slate-700/80 bg-slate-900/90 px-2.5 py-1 font-mono text-[10px] text-slate-300 sm:inline-block">
+                        <span
+                          className={`hidden rounded-full px-2.5 py-1 text-[10px] font-bold sm:inline-block ${
+                            isSelected || isPulsing
+                              ? 'bg-white/15 text-white'
+                              : 'bg-white text-slate-600 ring-1 ring-slate-200'
+                          }`}
+                        >
                           {node.badge}
                         </span>
                       </button>
 
                       {index < ARCHITECTURE_FLOW_NODES.length - 1 && (
                         <div className="relative my-0.5 flex h-6 items-center justify-center">
-                          <div className="h-full w-px bg-cyan-400/40" />
+                          <div className="h-full w-0.5 bg-slate-300" />
                           {!reduceMotion && (
                             <motion.div
                               animate={{
                                 y: [-7, 7],
-                                opacity: [0.25, 1, 0.25],
+                                opacity: [0.3, 1, 0.3],
                               }}
                               transition={{
                                 duration: 1.4,
@@ -207,10 +233,10 @@ export const ArchitectureSection: React.FC = () => {
                                 delay: index * 0.2,
                                 ease: 'easeInOut',
                               }}
-                              className="absolute h-1.5 w-1.5 rounded-full bg-cyan-300 shadow-[0_0_8px_rgba(34,211,238,0.9)]"
+                              className="absolute h-2 w-2 rounded-full bg-indigo-600"
                             />
                           )}
-                          <ArrowDown className="absolute -bottom-1 h-3 w-3 text-cyan-400/80" />
+                          <ArrowDown className="absolute -bottom-1 h-3 w-3 text-slate-500" />
                         </div>
                       )}
                     </React.Fragment>
@@ -220,56 +246,56 @@ export const ArchitectureSection: React.FC = () => {
             </div>
 
             {/* Right: Node Inspector & Scope Boundary */}
-            <div className="flex flex-col justify-between gap-6 bg-[#060912]/70 p-6 lg:col-span-6">
+            <div className="flex flex-col justify-between gap-6 p-6 lg:col-span-6">
               <motion.div
                 key={selectedNode.id}
                 initial={{ opacity: 0, y: 6 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.2, ease: [0.23, 1, 0.32, 1] }}
               >
-                <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-slate-800/80 pb-4">
+                <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-4">
                   <div>
-                    <span className="tabular font-mono text-xs text-cyan-400">
-                      STAGE {selectedNode.step} · ARCHITECTURE INSPECTOR
+                    <span className="tabular text-xs font-bold text-indigo-600 uppercase">
+                      Stage {selectedNode.step} · Architecture Inspector
                     </span>
-                    <h3 className="mt-1 text-2xl font-bold text-white">
+                    <h3 className="mt-1 text-2xl font-extrabold text-slate-900">
                       {selectedNode.title}
                     </h3>
                   </div>
-                  <span className="inline-flex items-center gap-1.5 rounded-lg border border-blue-500/35 bg-blue-500/12 px-3 py-1 font-mono text-xs text-blue-300">
+                  <span className="inline-flex items-center gap-1.5 rounded-xl bg-[#EEF2FF] px-3 py-1.5 font-mono text-xs font-semibold text-indigo-800">
                     <FileCode2 className="h-3.5 w-3.5" />
                     <span>{selectedNode.javaArtifact}</span>
                   </span>
                 </div>
 
-                <p className="text-sm leading-relaxed text-slate-300">
+                <p className="text-sm leading-relaxed text-slate-700">
                   {selectedNode.description}
                 </p>
 
                 <div className="mt-6 space-y-2.5">
-                  <div className="font-mono text-[11px] font-semibold tracking-wider text-slate-300 uppercase">
+                  <div className="text-xs font-bold tracking-wide text-slate-800 uppercase">
                     Technical Responsibilities
                   </div>
                   {selectedNode.technicalDetails.map((detail, idx) => (
                     <div
                       key={idx}
-                      className="flex items-start gap-2.5 rounded-xl border border-slate-800/80 bg-[#05070E] px-4 py-3 text-xs leading-relaxed text-slate-300"
+                      className="flex items-start gap-2.5 rounded-xl border border-slate-200 bg-white px-4 py-3 text-xs leading-relaxed text-slate-700"
                     >
-                      <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-cyan-400" />
+                      <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-indigo-600" />
                       <span>{detail}</span>
                     </div>
                   ))}
                 </div>
               </motion.div>
 
-              <div className="rounded-2xl border border-amber-500/30 bg-amber-950/15 p-5">
+              <div className="rounded-2xl border border-amber-300 bg-[#FFFBEB] p-5">
                 <div className="flex items-start gap-3">
-                  <Info className="mt-0.5 h-5 w-5 shrink-0 text-amber-300" />
+                  <Info className="mt-0.5 h-5 w-5 shrink-0 text-amber-700" />
                   <div>
-                    <h4 className="text-sm font-semibold text-amber-200">
+                    <h4 className="text-sm font-bold text-amber-950">
                       Architectural Scope: Transport vs. Model Lifecycle
                     </h4>
-                    <p className="mt-1.5 text-xs leading-relaxed text-slate-300">
+                    <p className="mt-1.5 text-xs leading-relaxed text-amber-900">
                       <strong>Java RMI enables remote method calls</strong> between distributed
                       JVMs (marshaling arguments, looking up stubs, and returning predictions),
                       while <strong>model training and distribution require separate implementation</strong>{' '}
@@ -283,23 +309,23 @@ export const ArchitectureSection: React.FC = () => {
           </div>
         </div>
 
-        {/* 6 Separate Component Specification Matrix */}
+        {/* Colorful 6-Block Component Grid */}
         <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {COMPONENT_CARDS.map((comp) => (
             <div
               key={comp.num}
-              className="glass-card glass-card-hover rounded-2xl p-5"
+              className={`studio-card-hover rounded-2xl border p-5 ${comp.bg}`}
             >
               <div className="mb-3 flex items-center justify-between">
-                <span className="tabular font-mono text-xs font-semibold text-cyan-400">
+                <span className="tabular text-xs font-extrabold text-slate-800">
                   COMPONENT {comp.num}
                 </span>
-                <span className="rounded-full border border-slate-700/80 bg-slate-900/90 px-2.5 py-0.5 font-mono text-[10px] text-slate-300">
+                <span className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold ${comp.tag}`}>
                   {comp.role}
                 </span>
               </div>
-              <h3 className="text-base font-semibold text-white">{comp.title}</h3>
-              <p className="mt-2 text-xs leading-relaxed text-slate-300">
+              <h3 className="text-base font-bold text-slate-900">{comp.title}</h3>
+              <p className="mt-2 text-xs leading-relaxed text-slate-700">
                 {comp.detail}
               </p>
             </div>

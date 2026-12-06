@@ -41,42 +41,48 @@ export const AnalyticsSection: React.FC = () => {
       label: 'Accuracy',
       value: `${metrics.accuracy.toFixed(1)}%`,
       icon: Target,
-      accent: 'text-cyan-300',
+      cardBg: 'bg-[#EEF2FF] border-indigo-200',
+      textAccent: 'text-indigo-700',
     },
     {
       key: 'precision' as const,
       label: 'Precision',
       value: `${metrics.precision.toFixed(1)}%`,
       icon: Crosshair,
-      accent: 'text-blue-300',
+      cardBg: 'bg-[#F0F9FF] border-sky-200',
+      textAccent: 'text-sky-700',
     },
     {
       key: 'recall' as const,
       label: 'Recall',
       value: `${metrics.recall.toFixed(1)}%`,
       icon: Radar,
-      accent: 'text-sky-300',
+      cardBg: 'bg-[#ECFDF5] border-emerald-200',
+      textAccent: 'text-emerald-700',
     },
     {
       key: 'f1Score' as const,
       label: 'F1 Score',
       value: `${metrics.f1Score.toFixed(1)}%`,
       icon: Award,
-      accent: 'text-emerald-300',
+      cardBg: 'bg-[#FFF1F2] border-rose-200',
+      textAccent: 'text-rose-700',
     },
     {
       key: 'latencyMs' as const,
       label: 'Avg Latency',
       value: `${metrics.latencyMs.toFixed(1)} ms`,
       icon: Gauge,
-      accent: 'text-amber-300',
+      cardBg: 'bg-[#FFFBEB] border-amber-200',
+      textAccent: 'text-amber-700',
     },
     {
       key: 'throughputRps' as const,
       label: 'Throughput',
       value: `${metrics.throughputRps} req/s`,
       icon: Zap,
-      accent: 'text-cyan-300',
+      cardBg: 'bg-[#F1F5F9] border-slate-300',
+      textAccent: 'text-slate-900',
     },
   ];
 
@@ -93,7 +99,7 @@ export const AnalyticsSection: React.FC = () => {
   };
 
   return (
-    <section id="analytics" className="relative border-t border-slate-900/90 py-20 sm:py-24">
+    <section id="analytics" className="relative bg-white py-20 sm:py-24">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <SectionHeader
@@ -101,10 +107,10 @@ export const AnalyticsSection: React.FC = () => {
             title="Classification Metrics & Scaling Behavior"
             badge={
               isCustomData
-                ? 'USER-ENTERED BENCHMARK DATA'
-                : 'ILLUSTRATIVE DEMO DATA (NOT MEASURED)'
+                ? 'User-Entered Benchmark Data'
+                : 'Illustrative Demo Data (Not Measured)'
             }
-            description="Evaluation metrics, latency profiles, and throughput curves comparing a single-JVM classifier against a horizontally distributed Java RMI cluster. Demo figures are illustrative and can be replaced with measured test-suite results."
+            description="Evaluation metrics, latency profiles, and throughput curves comparing a single-JVM classifier against a horizontally distributed Java RMI cluster. Demo figures are illustrative and can be replaced with measured results."
           />
 
           <div className="mb-10 flex items-center gap-2">
@@ -112,9 +118,9 @@ export const AnalyticsSection: React.FC = () => {
               type="button"
               onClick={() => setShowEditor((prev) => !prev)}
               aria-expanded={showEditor}
-              className="pressable inline-flex min-h-[38px] cursor-pointer items-center gap-2 rounded-xl border border-slate-700/80 bg-slate-900/80 px-4 py-2 text-xs font-semibold text-slate-200 hover:border-cyan-400/50 hover:text-white"
+              className="btn-dark inline-flex min-h-[40px] cursor-pointer items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold"
             >
-              <Sliders className="h-3.5 w-3.5 text-cyan-400" />
+              <Sliders className="h-3.5 w-3.5" />
               <span>
                 {showEditor ? 'Hide Benchmark Editor' : 'Replace with Measured Values'}
               </span>
@@ -123,7 +129,7 @@ export const AnalyticsSection: React.FC = () => {
               <button
                 type="button"
                 onClick={handleReset}
-                className="pressable inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-xl border border-slate-800 bg-slate-950 px-3 py-2 text-xs text-slate-300 hover:text-white"
+                className="pressable inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
                 <span>Reset Demo</span>
@@ -132,14 +138,14 @@ export const AnalyticsSection: React.FC = () => {
           </div>
         </div>
 
-        {/* Optional inline editor */}
+        {/* Inline editor */}
         {showEditor && (
-          <div className="cyber-panel mb-8 rounded-2xl p-5">
+          <div className="studio-card mb-8 rounded-2xl bg-[#F8FAFC] p-5">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-              <span className="font-mono text-xs font-semibold text-cyan-300 uppercase">
+              <span className="text-xs font-bold text-indigo-700 uppercase">
                 Custom Experimental Metrics Input
               </span>
-              <span className="text-xs text-slate-400">
+              <span className="text-xs text-slate-600">
                 Enter values measured from your Java RMI benchmark run
               </span>
             </div>
@@ -155,7 +161,7 @@ export const AnalyticsSection: React.FC = () => {
                 ] as const
               ).map(([field, label]) => (
                 <label key={field} className="block">
-                  <span className="mb-1 block font-mono text-[10px] text-slate-300">
+                  <span className="mb-1 block text-[11px] font-semibold text-slate-700">
                     {label}
                   </span>
                   <input
@@ -163,7 +169,7 @@ export const AnalyticsSection: React.FC = () => {
                     step="0.1"
                     value={metrics[field]}
                     onChange={(e) => handleMetricChange(field, e.target.value)}
-                    className="tabular w-full rounded-lg border border-slate-700 bg-[#050811] px-3 py-2 font-mono text-xs text-white transition-colors duration-150 focus:border-cyan-400 focus:outline-none"
+                    className="tabular w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-900 focus:border-indigo-600 focus:outline-none"
                   />
                 </label>
               ))}
@@ -171,22 +177,25 @@ export const AnalyticsSection: React.FC = () => {
           </div>
         )}
 
-        {/* Unified Bento KPI Strip */}
-        <div className="cyber-panel grid grid-cols-2 divide-x divide-y divide-slate-800/80 overflow-hidden rounded-2xl sm:grid-cols-3 lg:grid-cols-6 lg:divide-y-0">
+        {/* Colorful 6-Block Metric Cards */}
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-6">
           {metricCards.map((card) => {
             const Icon = card.icon;
             return (
-              <div key={card.key} className="p-5 transition-colors duration-150 hover:bg-white/[0.02]">
+              <div
+                key={card.key}
+                className={`studio-card-hover rounded-2xl border p-5 ${card.cardBg}`}
+              >
                 <div className="mb-3 flex items-center justify-between">
-                  <Icon className={`h-4 w-4 ${card.accent}`} />
-                  <span className="font-mono text-[10px] text-slate-400">
-                    {isCustomData ? 'MEASURED' : 'DEMO'}
+                  <Icon className={`h-4.5 w-4.5 ${card.textAccent}`} />
+                  <span className="text-[10px] font-bold tracking-wide text-slate-500 uppercase">
+                    {isCustomData ? 'Measured' : 'Demo'}
                   </span>
                 </div>
-                <div className={`tabular font-mono text-2xl font-bold ${card.accent}`}>
+                <div className={`tabular text-2xl font-extrabold ${card.textAccent}`}>
                   {card.value}
                 </div>
-                <div className="mt-1 text-xs font-medium text-slate-300">
+                <div className="mt-1 text-xs font-semibold text-slate-700">
                   {card.label}
                 </div>
               </div>
@@ -195,19 +204,19 @@ export const AnalyticsSection: React.FC = () => {
         </div>
 
         {/* Interactive Recharts Grid */}
-        <div className="mt-6 grid gap-6 lg:grid-cols-2">
-          <div className="cyber-panel rounded-2xl p-6">
+        <div className="mt-8 grid gap-6 lg:grid-cols-2">
+          <div className="studio-card rounded-3xl p-6">
             <div className="mb-4 flex items-center justify-between gap-2">
               <div>
-                <h3 className="text-base font-semibold text-white">
+                <h3 className="text-base font-bold text-slate-900">
                   Classification Quality Profile
                 </h3>
-                <p className="text-xs text-slate-400">
+                <p className="text-xs text-slate-500">
                   Illustrative batch progression (Accuracy, Precision, Recall %)
                 </p>
               </div>
-              <span className="rounded-md border border-amber-500/35 bg-amber-500/12 px-2 py-0.5 font-mono text-[10px] text-amber-200">
-                DEMO DATA
+              <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-[10px] font-bold text-amber-800 uppercase">
+                Demo Data
               </span>
             </div>
 
@@ -215,25 +224,26 @@ export const AnalyticsSection: React.FC = () => {
               <ResponsiveContainer width="100%" height="100%">
                 <AreaChart data={DEMO_BENCHMARK_SERIES}>
                   <defs>
-                    <linearGradient id="accGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#22D3EE" stopOpacity={0.35} />
-                      <stop offset="95%" stopColor="#22D3EE" stopOpacity={0} />
+                    <linearGradient id="accGradLight" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="5%" stopColor="#4F46E5" stopOpacity={0.22} />
+                      <stop offset="95%" stopColor="#4F46E5" stopOpacity={0} />
                     </linearGradient>
-                    <linearGradient id="precGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#3B82F6" stopOpacity={0.28} />
-                      <stop offset="95%" stopColor="#3B82F6" stopOpacity={0} />
+                    <linearGradient id="precGradLight" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="5%" stopColor="#059669" stopOpacity={0.18} />
+                      <stop offset="95%" stopColor="#059669" stopOpacity={0} />
                     </linearGradient>
                   </defs>
-                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.12)" />
-                  <XAxis dataKey="batch" stroke="#94A3B8" fontSize={11} />
-                  <YAxis domain={[90, 100]} stroke="#94A3B8" fontSize={11} />
+                  <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
+                  <XAxis dataKey="batch" stroke="#64748B" fontSize={11} />
+                  <YAxis domain={[90, 100]} stroke="#64748B" fontSize={11} />
                   <Tooltip
                     contentStyle={{
-                      backgroundColor: '#0B1020',
-                      borderColor: 'rgba(56,189,248,0.35)',
+                      backgroundColor: '#FFFFFF',
+                      borderColor: '#CBD5E1',
                       borderRadius: '12px',
                       fontSize: '12px',
-                      color: '#F1F5F9',
+                      color: '#0F172A',
+                      boxShadow: '0 10px 25px -10px rgba(15,23,42,0.18)',
                     }}
                   />
                   <Legend wrapperStyle={{ fontSize: '12px' }} />
@@ -241,23 +251,23 @@ export const AnalyticsSection: React.FC = () => {
                     type="monotone"
                     dataKey="accuracy"
                     name="Accuracy %"
-                    stroke="#22D3EE"
-                    fill="url(#accGrad)"
-                    strokeWidth={2}
+                    stroke="#4F46E5"
+                    fill="url(#accGradLight)"
+                    strokeWidth={2.5}
                   />
                   <Area
                     type="monotone"
                     dataKey="precision"
                     name="Precision %"
-                    stroke="#3B82F6"
-                    fill="url(#precGrad)"
-                    strokeWidth={2}
+                    stroke="#059669"
+                    fill="url(#precGradLight)"
+                    strokeWidth={2.5}
                   />
                   <Area
                     type="monotone"
                     dataKey="recall"
                     name="Recall %"
-                    stroke="#38BDF8"
+                    stroke="#D97706"
                     fill="transparent"
                     strokeWidth={2}
                   />
@@ -266,47 +276,48 @@ export const AnalyticsSection: React.FC = () => {
             </div>
           </div>
 
-          <div className="cyber-panel rounded-2xl p-6">
+          <div className="studio-card rounded-3xl p-6">
             <div className="mb-4 flex items-center justify-between gap-2">
               <div>
-                <h3 className="text-base font-semibold text-white">
+                <h3 className="text-base font-bold text-slate-900">
                   Standalone vs. Distributed Throughput
                 </h3>
-                <p className="text-xs text-slate-400">
+                <p className="text-xs text-slate-500">
                   Illustrative concurrency scaling across 3 RMI classifier nodes (req/s)
                 </p>
               </div>
-              <span className="rounded-md border border-amber-500/35 bg-amber-500/12 px-2 py-0.5 font-mono text-[10px] text-amber-200">
-                DEMO DATA
+              <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-[10px] font-bold text-amber-800 uppercase">
+                Demo Data
               </span>
             </div>
 
             <div className="h-72 w-full">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={DEMO_SCALING_COMPARISON}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.12)" />
-                  <XAxis dataKey="concurrency" stroke="#94A3B8" fontSize={11} />
-                  <YAxis stroke="#94A3B8" fontSize={11} />
+                  <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
+                  <XAxis dataKey="concurrency" stroke="#64748B" fontSize={11} />
+                  <YAxis stroke="#64748B" fontSize={11} />
                   <Tooltip
                     contentStyle={{
-                      backgroundColor: '#0B1020',
-                      borderColor: 'rgba(56,189,248,0.35)',
+                      backgroundColor: '#FFFFFF',
+                      borderColor: '#CBD5E1',
                       borderRadius: '12px',
                       fontSize: '12px',
-                      color: '#F1F5F9',
+                      color: '#0F172A',
+                      boxShadow: '0 10px 25px -10px rgba(15,23,42,0.18)',
                     }}
                   />
                   <Legend wrapperStyle={{ fontSize: '12px' }} />
                   <Bar
                     dataKey="standaloneRps"
                     name="Standalone Classifier (req/s)"
-                    fill="#64748B"
+                    fill="#94A3B8"
                     radius={[6, 6, 0, 0]}
                   />
                   <Bar
                     dataKey="distributedRps"
                     name="Distributed RMI Cluster (req/s)"
-                    fill="#22D3EE"
+                    fill="#2563EB"
                     radius={[6, 6, 0, 0]}
                   />
                 </BarChart>
@@ -316,32 +327,34 @@ export const AnalyticsSection: React.FC = () => {
         </div>
 
         {/* Comparison Table */}
-        <div className="cyber-panel mt-6 overflow-hidden rounded-2xl">
-          <div className="border-b border-slate-800/80 px-6 py-4">
-            <h3 className="text-base font-semibold text-white">
+        <div className="studio-card mt-8 overflow-hidden rounded-3xl">
+          <div className="border-b border-slate-200 bg-[#F8FAFC] px-6 py-4">
+            <h3 className="text-base font-bold text-slate-900">
               Standalone Classifier vs. Distributed RMI Classifier
             </h3>
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-slate-600">
               Architectural trade-offs between single-JVM inference and remote RMI services
             </p>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead>
-                <tr className="border-b border-slate-800/80 bg-slate-900/50 font-mono text-xs text-slate-300">
+                <tr className="border-b border-slate-200 bg-white text-xs font-bold text-slate-600 uppercase">
                   <th className="px-6 py-3.5">Dimension</th>
                   <th className="px-6 py-3.5">Standalone Classifier</th>
-                  <th className="px-6 py-3.5 text-cyan-300">Distributed RMI Classifier</th>
+                  <th className="px-6 py-3.5 text-indigo-700">Distributed RMI Classifier</th>
                   <th className="px-6 py-3.5">Engineering Trade-off</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-800/60 text-xs">
+              <tbody className="divide-y divide-slate-200 text-xs">
                 {ARCHITECTURE_COMPARISON_ROWS.map((row) => (
-                  <tr key={row.metric} className="hover:bg-white/[0.02]">
-                    <td className="px-6 py-4 font-semibold text-white">{row.metric}</td>
-                    <td className="px-6 py-4 text-slate-300">{row.standalone}</td>
-                    <td className="px-6 py-4 text-cyan-200">{row.distributed}</td>
-                    <td className="px-6 py-4 text-slate-300">{row.note}</td>
+                  <tr key={row.metric} className="hover:bg-slate-50">
+                    <td className="px-6 py-4 font-bold text-slate-900">{row.metric}</td>
+                    <td className="px-6 py-4 text-slate-700">{row.standalone}</td>
+                    <td className="px-6 py-4 font-semibold text-indigo-700">
+                      {row.distributed}
+                    </td>
+                    <td className="px-6 py-4 text-slate-600">{row.note}</td>
                   </tr>
                 ))}
               </tbody>

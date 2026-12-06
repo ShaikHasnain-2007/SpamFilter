@@ -69,71 +69,65 @@ export const SystemMonitorSection: React.FC<SystemMonitorSectionProps> = ({
   }, [history]);
 
   return (
-    <section id="monitor" className="relative border-t border-slate-900/90 py-20 sm:py-24">
+    <section id="monitor" className="relative bg-[#FFFBEB]/70 py-20 sm:py-24">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <SectionHeader
           eyebrow="Operational Telemetry"
           title="Distributed System Monitor"
-          badge="DEMO VALUES · LIVE DETECTOR SYNCED"
+          badge="Demo Values · Live Detector Synced"
           description="Simulated cluster telemetry illustrating client connectivity, RMI Registry health, modular classifier nodes, and classification audit history. Messages analyzed in the Live Detector above appear directly in the history feed."
         />
 
-        {/* Unified Telemetry Strip */}
-        <div className="cyber-panel grid divide-y divide-slate-800/80 overflow-hidden rounded-2xl sm:grid-cols-2 sm:divide-x lg:grid-cols-4 lg:divide-y-0">
-          <div className="p-5">
-            <div className="flex items-center justify-between text-xs text-slate-300">
+        {/* Colorful 4-Block Status Strip */}
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="studio-card rounded-2xl p-5">
+            <div className="flex items-center justify-between text-xs font-semibold text-slate-600">
               <span>Client Connection</span>
-              <Radio className="h-4 w-4 text-emerald-400" />
+              <Radio className="h-4 w-4 text-emerald-600" />
             </div>
-            <div className="mt-2 flex items-center gap-2">
-              <span className="h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.9)]" />
-              <span className="font-mono text-sm font-semibold text-white">
+            <div className="mt-2.5 flex items-center gap-2">
+              <span className="h-2.5 w-2.5 rounded-full bg-emerald-500" />
+              <span className="text-sm font-bold text-slate-900">
                 Connected (Demo Stub)
               </span>
             </div>
-            <div className="mt-1 font-mono text-[11px] text-slate-400">
-              Demo telemetry value
-            </div>
+            <div className="mt-1 text-xs text-slate-500">Demo telemetry value</div>
           </div>
 
-          <div className="p-5">
-            <div className="flex items-center justify-between text-xs text-slate-300">
+          <div className="studio-card rounded-2xl p-5">
+            <div className="flex items-center justify-between text-xs font-semibold text-slate-600">
               <span>RMI Registry Status</span>
-              <Database className="h-4 w-4 text-cyan-400" />
+              <Database className="h-4 w-4 text-indigo-600" />
             </div>
-            <div className="mt-2 flex items-center gap-2">
-              <span className="h-2 w-2 rounded-full bg-cyan-400 shadow-[0_0_8px_rgba(34,211,238,0.9)]" />
-              <span className="font-mono text-sm font-semibold text-white">
+            <div className="mt-2.5 flex items-center gap-2">
+              <span className="h-2.5 w-2.5 rounded-full bg-indigo-600" />
+              <span className="text-sm font-bold text-slate-900">
                 Port 1099 Conceptual
               </span>
             </div>
-            <div className="mt-1 font-mono text-[11px] text-slate-400">
-              Binding: SpamService (Demo)
-            </div>
+            <div className="mt-1 text-xs text-slate-500">Binding: SpamService (Demo)</div>
           </div>
 
-          <div className="p-5">
-            <div className="flex items-center justify-between text-xs text-slate-300">
+          <div className="studio-card rounded-2xl p-5">
+            <div className="flex items-center justify-between text-xs font-semibold text-slate-600">
               <span>Active Classifier Nodes</span>
-              <Server className="h-4 w-4 text-blue-400" />
+              <Server className="h-4 w-4 text-sky-600" />
             </div>
-            <div className="tabular mt-2 font-mono text-xl font-bold text-blue-300">
+            <div className="tabular mt-2 text-2xl font-extrabold text-sky-700">
               3 / 3 Nodes
             </div>
-            <div className="mt-1 font-mono text-[11px] text-slate-400">
-              Simulated node pool
-            </div>
+            <div className="mt-1 text-xs text-slate-500">Simulated node pool</div>
           </div>
 
-          <div className="p-5">
-            <div className="flex items-center justify-between text-xs text-slate-300">
+          <div className="studio-card rounded-2xl p-5">
+            <div className="flex items-center justify-between text-xs font-semibold text-slate-600">
               <span>Simulated Response Latency</span>
-              <Clock className="h-4 w-4 text-cyan-300" />
+              <Clock className="h-4 w-4 text-amber-600" />
             </div>
-            <div className="tabular mt-2 font-mono text-xl font-bold text-cyan-300">
+            <div className="tabular mt-2 text-2xl font-extrabold text-amber-700">
               {avgLatency} ms
             </div>
-            <div className="tabular mt-1 font-mono text-[11px] text-slate-400">
+            <div className="tabular mt-1 text-xs text-slate-500">
               Mean across {history.length} recent logs
             </div>
           </div>
@@ -142,45 +136,46 @@ export const SystemMonitorSection: React.FC<SystemMonitorSectionProps> = ({
         <div className="mt-6 grid gap-6 lg:grid-cols-12">
           {/* Nodes & Activity Chart */}
           <div className="space-y-6 lg:col-span-6">
-            <div className="cyber-panel rounded-2xl p-6">
+            <div className="studio-card rounded-3xl p-6">
               <div className="mb-4 flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <Activity className="h-4 w-4 text-cyan-400" />
-                  <h3 className="text-base font-semibold text-white">
+                  <Activity className="h-4 w-4 text-indigo-600" />
+                  <h3 className="text-base font-bold text-slate-900">
                     Simulated Request Activity
                   </h3>
                 </div>
-                <span className="rounded border border-amber-500/35 bg-amber-500/12 px-2 py-0.5 font-mono text-[10px] text-amber-200">
-                  DEMO VALUES
+                <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-[10px] font-bold text-amber-800 uppercase">
+                  Demo Values
                 </span>
               </div>
               <div className="h-52 w-full">
                 <ResponsiveContainer width="100%" height="100%">
                   <AreaChart data={DEMO_TRAFFIC_TIMELINE}>
                     <defs>
-                      <linearGradient id="reqActivityGrad" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="5%" stopColor="#22D3EE" stopOpacity={0.38} />
-                        <stop offset="95%" stopColor="#22D3EE" stopOpacity={0} />
+                      <linearGradient id="reqActivityLight" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="5%" stopColor="#2563EB" stopOpacity={0.25} />
+                        <stop offset="95%" stopColor="#2563EB" stopOpacity={0} />
                       </linearGradient>
                     </defs>
-                    <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.1)" />
-                    <XAxis dataKey="window" stroke="#94A3B8" fontSize={11} />
-                    <YAxis stroke="#94A3B8" fontSize={11} />
+                    <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
+                    <XAxis dataKey="window" stroke="#64748B" fontSize={11} />
+                    <YAxis stroke="#64748B" fontSize={11} />
                     <Tooltip
                       contentStyle={{
-                        backgroundColor: '#0B1020',
-                        borderColor: 'rgba(56,189,248,0.35)',
+                        backgroundColor: '#FFFFFF',
+                        borderColor: '#CBD5E1',
                         borderRadius: '10px',
                         fontSize: '12px',
+                        color: '#0F172A',
                       }}
                     />
                     <Area
                       type="monotone"
                       dataKey="rps"
                       name="Requests/sec (Demo)"
-                      stroke="#22D3EE"
-                      fill="url(#reqActivityGrad)"
-                      strokeWidth={2}
+                      stroke="#2563EB"
+                      fill="url(#reqActivityLight)"
+                      strokeWidth={2.5}
                     />
                   </AreaChart>
                 </ResponsiveContainer>
@@ -188,36 +183,34 @@ export const SystemMonitorSection: React.FC<SystemMonitorSectionProps> = ({
             </div>
 
             {/* Classifier Server Nodes */}
-            <div className="cyber-panel rounded-2xl p-6">
+            <div className="studio-card rounded-3xl p-6">
               <div className="mb-4 flex items-center justify-between">
-                <h3 className="text-base font-semibold text-white">
+                <h3 className="text-base font-bold text-slate-900">
                   Classifier Server Nodes (Demo Visualization)
                 </h3>
-                <span className="font-mono text-[11px] text-slate-400">
-                  JRMP / TCP
-                </span>
+                <span className="text-xs font-semibold text-slate-500">JRMP / TCP</span>
               </div>
               <div className="space-y-3">
                 {DEMO_CLUSTER_NODES.map((node) => (
                   <div
                     key={node.id}
-                    className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-800/80 bg-[#060912]/90 px-4 py-3"
+                    className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-[#F8FAFC] px-4 py-3"
                   >
                     <div className="flex items-center gap-3">
-                      <CheckCircle2 className="h-4 w-4 text-emerald-400" />
+                      <CheckCircle2 className="h-4.5 w-4.5 text-emerald-600" />
                       <div>
-                        <div className="font-mono text-xs font-semibold text-white">
+                        <div className="text-xs font-bold text-slate-900">
                           {node.id}
                         </div>
-                        <div className="tabular font-mono text-[11px] text-slate-400">
+                        <div className="tabular text-[11px] text-slate-500">
                           {node.host} · {node.modelVersion}
                         </div>
                       </div>
                     </div>
-                    <div className="tabular flex items-center gap-4 font-mono text-[11px]">
-                      <span className="text-slate-300">CPU: {node.cpuLoad}</span>
-                      <span className="text-cyan-300">{node.avgLatency}</span>
-                      <span className="rounded bg-emerald-500/15 px-2 py-0.5 text-emerald-300">
+                    <div className="tabular flex items-center gap-3 text-xs font-semibold">
+                      <span className="text-slate-600">CPU: {node.cpuLoad}</span>
+                      <span className="text-indigo-700">{node.avgLatency}</span>
+                      <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-bold text-emerald-800">
                         {node.status}
                       </span>
                     </div>
@@ -228,17 +221,17 @@ export const SystemMonitorSection: React.FC<SystemMonitorSectionProps> = ({
           </div>
 
           {/* Classification History Log */}
-          <div className="cyber-panel flex flex-col rounded-2xl p-6 lg:col-span-6">
-            <div className="mb-4 flex items-center justify-between border-b border-slate-800/80 pb-3">
+          <div className="studio-card flex flex-col rounded-3xl p-6 lg:col-span-6">
+            <div className="mb-4 flex items-center justify-between border-b border-slate-200 pb-3">
               <div>
-                <h3 className="text-base font-semibold text-white">
+                <h3 className="text-base font-bold text-slate-900">
                   Classification History
                 </h3>
-                <p className="text-xs text-slate-400">
+                <p className="text-xs text-slate-500">
                   Includes demo seed logs plus your live interactive analyses
                 </p>
               </div>
-              <span className="tabular rounded border border-cyan-500/30 bg-cyan-500/10 px-2.5 py-0.5 font-mono text-[10px] text-cyan-300">
+              <span className="tabular rounded-full bg-[#0F172A] px-3 py-1 text-[11px] font-bold text-white">
                 {history.length} ENTRIES
               </span>
             </div>
@@ -247,35 +240,31 @@ export const SystemMonitorSection: React.FC<SystemMonitorSectionProps> = ({
               {history.map((item) => (
                 <div
                   key={item.id}
-                  className="rounded-xl border border-slate-800/80 bg-[#060912]/90 p-3.5 transition-colors duration-150 hover:border-slate-700"
+                  className="rounded-2xl border border-slate-200 bg-[#F8FAFC] p-3.5 transition-colors duration-150 hover:border-slate-300 hover:bg-white"
                 >
                   <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
                       <span
-                        className={`rounded-md px-2 py-0.5 font-mono text-[11px] font-bold ${
+                        className={`rounded-lg px-2.5 py-0.5 text-[11px] font-bold ${
                           item.label === 'SPAM'
-                            ? 'bg-rose-500/20 text-rose-300 ring-1 ring-rose-500/40'
-                            : 'bg-emerald-500/20 text-emerald-300 ring-1 ring-emerald-500/40'
+                            ? 'bg-rose-100 text-rose-800'
+                            : 'bg-emerald-100 text-emerald-800'
                         }`}
                       >
                         {item.label}
                       </span>
-                      <span className="tabular font-mono text-xs text-slate-200">
+                      <span className="tabular text-xs font-bold text-slate-900">
                         {item.confidence.toFixed(1)}%
                       </span>
-                      <span className="font-mono text-[11px] text-slate-400">
-                        via {item.nodeId}
-                      </span>
+                      <span className="text-xs text-slate-500">via {item.nodeId}</span>
                     </div>
-                    <div className="tabular flex items-center gap-2 font-mono text-[11px] text-slate-400">
+                    <div className="tabular flex items-center gap-2 text-xs text-slate-500">
                       <span>{item.latencyMs} ms</span>
                       <span>·</span>
                       <span>{item.timestamp}</span>
                     </div>
                   </div>
-                  <p className="truncate font-mono text-xs text-slate-300">
-                    {item.snippet}
-                  </p>
+                  <p className="truncate text-xs text-slate-700">{item.snippet}</p>
                 </div>
               ))}
             </div>

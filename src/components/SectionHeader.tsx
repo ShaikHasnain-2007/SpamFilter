@@ -19,24 +19,24 @@ export const SectionHeader: React.FC<SectionHeaderProps> = ({
       initial={{ opacity: 0, y: 10 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: '-60px' }}
-      transition={{ duration: 0.28, ease: [0.23, 1, 0.32, 1] }}
-      className="mb-10 max-w-[65ch]"
+      transition={{ duration: 0.26, ease: [0.23, 1, 0.32, 1] }}
+      className="mb-10 max-w-[64ch]"
     >
-      <div className="mb-3 flex flex-wrap items-center gap-2.5">
-        <span className="inline-flex items-center gap-2 rounded-full border border-cyan-500/25 bg-cyan-500/10 px-3 py-1 font-mono text-xs font-medium tracking-wider text-cyan-300 uppercase">
-          <span className="h-1.5 w-1.5 rounded-full bg-cyan-400" />
+      <div className="mb-3.5 flex flex-wrap items-center gap-2">
+        <span className="inline-flex items-center gap-2 rounded-full border border-indigo-200 bg-indigo-50 px-3.5 py-1 text-xs font-semibold tracking-wide text-indigo-700 uppercase">
+          <span className="h-1.5 w-1.5 rounded-full bg-indigo-600" />
           {eyebrow}
         </span>
         {badge && (
-          <span className="rounded-full border border-slate-700/80 bg-slate-900/85 px-2.5 py-0.5 font-mono text-[11px] text-slate-300">
+          <span className="rounded-full border border-slate-200 bg-white px-3 py-1 text-[11px] font-semibold text-slate-600">
             {badge}
           </span>
         )}
       </div>
-      <h2 className="text-3xl font-bold tracking-[-0.025em] text-white sm:text-4xl">
+      <h2 className="text-3xl font-extrabold tracking-[-0.03em] text-slate-900 sm:text-4xl">
         {title}
       </h2>
-      <p className="mt-3 text-base leading-relaxed text-slate-300 sm:text-lg">
+      <p className="mt-3 text-base leading-relaxed text-slate-600 sm:text-lg">
         {description}
       </p>
     </motion.div>
