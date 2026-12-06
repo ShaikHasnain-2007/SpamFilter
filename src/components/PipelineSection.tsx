@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { motion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 import { ChevronRight, Shield, Sigma, Ban } from 'lucide-react';
 import { SectionHeader } from './SectionHeader';
 import { PIPELINE_STAGES } from '../data/architectureData';
@@ -7,9 +7,10 @@ import { PIPELINE_STAGES } from '../data/architectureData';
 export const PipelineSection: React.FC = () => {
   const [activeIndex, setActiveIndex] = useState(0);
   const activeStage = PIPELINE_STAGES[activeIndex];
+  const reduceMotion = useReducedMotion();
 
   return (
-    <section id="pipeline" className="relative py-24">
+    <section id="pipeline" className="relative border-t border-slate-900/80 py-20 sm:py-24">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <SectionHeader
           eyebrow="Inference Workflow"
@@ -27,16 +28,17 @@ export const PipelineSection: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setActiveIndex(idx)}
-                    className={`relative flex min-w-[140px] flex-1 cursor-pointer flex-col justify-between rounded-xl border p-3.5 text-left transition-all ${
+                    aria-pressed={isActive}
+                    className={`pressable relative flex min-w-[140px] flex-1 cursor-pointer flex-col justify-between rounded-xl border p-3.5 text-left ${
                       isActive
-                        ? 'border-cyan-400/65 bg-gradient-to-b from-cyan-500/20 to-blue-600/10 shadow-[0_0_24px_-6px_rgba(34,211,238,0.45)]'
+                        ? 'border-cyan-400/65 bg-cyan-500/16 shadow-[0_8px_22px_-8px_rgba(34,211,238,0.4)]'
                         : 'border-slate-800/90 bg-[#070B16]/85 hover:border-slate-700 hover:bg-slate-900/80'
                     }`}
                   >
                     <div className="mb-2 flex items-center justify-between">
                       <span
-                        className={`font-mono text-[11px] font-semibold ${
-                          isActive ? 'text-cyan-300' : 'text-slate-500'
+                        className={`tabular font-mono text-[11px] font-semibold ${
+                          isActive ? 'text-cyan-300' : 'text-slate-400'
                         }`}
                       >
                         0{stage.index}
@@ -51,17 +53,21 @@ export const PipelineSection: React.FC = () => {
                   </button>
 
                   {idx < PIPELINE_STAGES.length - 1 && (
-                    <div className="flex shrink-0 items-center justify-center text-cyan-500/60">
-                      <motion.div
-                        animate={{ x: [0, 3, 0], opacity: [0.45, 1, 0.45] }}
-                        transition={{
-                          duration: 1.4,
-                          repeat: Infinity,
-                          delay: idx * 0.15,
-                        }}
-                      >
+                    <div className="flex shrink-0 items-center justify-center text-cyan-400/70">
+                      {reduceMotion ? (
                         <ChevronRight className="h-4 w-4" />
-                      </motion.div>
+                      ) : (
+                        <motion.div
+                          animate={{ x: [0, 3, 0], opacity: [0.45, 1, 0.45] }}
+                          transition={{
+                            duration: 1.4,
+                            repeat: Infinity,
+                            delay: idx * 0.15,
+                          }}
+                        >
+                          <ChevronRight className="h-4 w-4" />
+                        </motion.div>
+                      )}
                     </div>
                   )}
                 </React.Fragment>
@@ -72,14 +78,14 @@ export const PipelineSection: React.FC = () => {
           {/* Selected Stage Detail Panel */}
           <motion.div
             key={activeStage.id}
-            initial={{ opacity: 0, y: 8 }}
+            initial={{ opacity: 0, y: 6 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.25 }}
+            transition={{ duration: 0.2, ease: [0.23, 1, 0.32, 1] }}
             className="mt-5 rounded-xl border border-slate-800/90 bg-[#060912] p-5"
           >
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800/80 pb-3">
               <div>
-                <span className="font-mono text-xs text-cyan-400">
+                <span className="tabular font-mono text-xs text-cyan-400">
                   STAGE 0{activeStage.index} / 08
                 </span>
                 <h3 className="text-lg font-bold text-white">{activeStage.title}</h3>
@@ -92,16 +98,16 @@ export const PipelineSection: React.FC = () => {
             <p className="mt-3 text-sm text-slate-300">{activeStage.summary}</p>
 
             <div className="mt-4 grid gap-4 md:grid-cols-2">
-              <div className="rounded-xl border border-slate-800 bg-slate-950/70 p-3.5">
-                <div className="mb-1 font-mono text-[10px] tracking-wider text-slate-500 uppercase">
+              <div className="rounded-xl border border-slate-800 bg-slate-950/75 p-3.5">
+                <div className="mb-1 font-mono text-[10px] tracking-wider text-slate-400 uppercase">
                   Stage Input
                 </div>
                 <div className="font-mono text-xs text-slate-200 break-words">
                   {activeStage.inputSample}
                 </div>
               </div>
-              <div className="rounded-xl border border-cyan-500/25 bg-cyan-950/15 p-3.5">
-                <div className="mb-1 font-mono text-[10px] tracking-wider text-cyan-400 uppercase">
+              <div className="rounded-xl border border-cyan-500/25 bg-cyan-950/20 p-3.5">
+                <div className="mb-1 font-mono text-[10px] tracking-wider text-cyan-300 uppercase">
                   Stage Output
                 </div>
                 <div className="font-mono text-xs text-cyan-100 break-words">
@@ -110,8 +116,8 @@ export const PipelineSection: React.FC = () => {
               </div>
             </div>
 
-            <p className="mt-4 text-xs leading-relaxed text-slate-400">
-              <span className="font-semibold text-slate-200">Engineering Detail: </span>
+            <p className="mt-4 text-xs leading-relaxed text-slate-300">
+              <span className="font-semibold text-white">Engineering Detail: </span>
               {activeStage.technicalNote}
             </p>
           </motion.div>
@@ -124,7 +130,7 @@ export const PipelineSection: React.FC = () => {
               <Sigma className="h-5 w-5" />
             </div>
             <h3 className="text-base font-semibold text-white">Log Probabilities</h3>
-            <p className="mt-2 text-xs leading-relaxed text-slate-400">
+            <p className="mt-2 text-xs leading-relaxed text-slate-300">
               Multiplying dozens of small token probabilities collapses IEEE-754 doubles toward
               zero. Converting products into sums of logarithms preserves precision across
               arbitrarily long emails:
@@ -139,7 +145,7 @@ export const PipelineSection: React.FC = () => {
               <Shield className="h-5 w-5" />
             </div>
             <h3 className="text-base font-semibold text-white">Laplace Smoothing</h3>
-            <p className="mt-2 text-xs leading-relaxed text-slate-400">
+            <p className="mt-2 text-xs leading-relaxed text-slate-300">
               Adds a pseudocount α (typically α = 1.0) to every token frequency in the
               vocabulary |V|, regularizing rare words and ensuring smooth likelihood estimates:
             </p>
@@ -155,7 +161,7 @@ export const PipelineSection: React.FC = () => {
             <h3 className="text-base font-semibold text-white">
               Zero-Probability Prevention
             </h3>
-            <p className="mt-2 text-xs leading-relaxed text-slate-400">
+            <p className="mt-2 text-xs leading-relaxed text-slate-300">
               Without smoothing, a single unseen token yields P(w | c) = 0, wiping out the
               entire posterior score regardless of other evidence. Smoothing + log-sum-exp
               eliminates undefined log(0) faults.

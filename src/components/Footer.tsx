@@ -25,7 +25,7 @@ export const Footer: React.FC = () => {
             <span className="rounded-full border border-cyan-500/25 bg-cyan-500/10 px-3.5 py-1 font-mono text-xs font-medium text-cyan-300">
               Advanced Java Project | AI/ML Application
             </span>
-            <span className="font-mono text-[11px] text-slate-500">
+            <span className="font-mono text-[11px] text-slate-400">
               Frontend Demo Engine · Java RMI Integration-Ready Architecture
             </span>
           </div>

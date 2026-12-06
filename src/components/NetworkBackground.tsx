@@ -36,6 +36,9 @@ export const NetworkBackground: React.FC = () => {
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
+    const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let prefersReduced = motionQuery.matches;
+
     let animationFrameId = 0;
     let width = 0;
     let height = 0;
@@ -74,17 +77,17 @@ export const NetworkBackground: React.FC = () => {
         });
       }
 
-      for (let i = 0; i < 42; i++) {
+      for (let i = 0; i < 40; i++) {
         particles.push({
           x: Math.random() * width,
           y: Math.random() * height,
-          alpha: 0.1 + Math.random() * 0.35,
-          radius: 0.8 + Math.random() * 1.3,
-          driftY: -0.12 - Math.random() * 0.25,
+          alpha: 0.1 + Math.random() * 0.32,
+          radius: 0.8 + Math.random() * 1.2,
+          driftY: -0.12 - Math.random() * 0.24,
         });
       }
 
-      const packetColors = ['#22D3EE', '#3B82F6', '#A78BFA'];
+      const packetColors = ['#22D3EE', '#3B82F6', '#94A3B8'];
       for (let i = 0; i < 12; i++) {
         packets.push({
           fromIdx: Math.floor(Math.random() * nodeCount),
@@ -96,26 +99,18 @@ export const NetworkBackground: React.FC = () => {
       }
     };
 
-    resize();
-    initScene();
-
-    const handleResize = () => {
-      resize();
-      initScene();
-    };
-    window.addEventListener('resize', handleResize);
-
     const maxDist = 210;
 
-    const render = () => {
+    const drawFrame = (stepMotion: boolean) => {
       ctx.clearRect(0, 0, width, height);
 
-      // Subtle glowing ambient particles
       for (const p of particles) {
-        p.y += p.driftY;
-        if (p.y < -10) {
-          p.y = height + 10;
-          p.x = Math.random() * width;
+        if (stepMotion) {
+          p.y += p.driftY;
+          if (p.y < -10) {
+            p.y = height + 10;
+            p.x = Math.random() * width;
+          }
         }
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
@@ -123,17 +118,17 @@ export const NetworkBackground: React.FC = () => {
         ctx.fill();
       }
 
-      // Move nodes
-      for (const node of nodes) {
-        node.x += node.vx;
-        node.y += node.vy;
-        node.pulsePhase += 0.03;
+      if (stepMotion) {
+        for (const node of nodes) {
+          node.x += node.vx;
+          node.y += node.vy;
+          node.pulsePhase += 0.03;
 
-        if (node.x < 24 || node.x > width - 24) node.vx *= -1;
-        if (node.y < 24 || node.y > height - 24) node.vy *= -1;
+          if (node.x < 24 || node.x > width - 24) node.vx *= -1;
+          if (node.y < 24 || node.y > height - 24) node.vy *= -1;
+        }
       }
 
-      // Draw network connections
       for (let i = 0; i < nodes.length; i++) {
         for (let j = i + 1; j < nodes.length; j++) {
           const a = nodes[i];
@@ -150,86 +145,84 @@ export const NetworkBackground: React.FC = () => {
             ctx.strokeStyle =
               a.isHub || b.isHub
                 ? `rgba(56, 189, 248, ${0.24 * strength})`
-                : `rgba(99, 102, 241, ${0.16 * strength})`;
+                : `rgba(59, 130, 246, ${0.15 * strength})`;
             ctx.lineWidth = a.isHub && b.isHub ? 1.2 : 0.8;
             ctx.stroke();
           }
         }
       }
 
-      // Draw moving data packets between connected nodes
-      for (const pkt of packets) {
-        const from = nodes[pkt.fromIdx];
-        const to = nodes[pkt.toIdx];
-        if (!from || !to) continue;
+      if (stepMotion) {
+        for (const pkt of packets) {
+          const from = nodes[pkt.fromIdx];
+          const to = nodes[pkt.toIdx];
+          if (!from || !to) continue;
 
-        const dx = to.x - from.x;
-        const dy = to.y - from.y;
-        const dist = Math.hypot(dx, dy);
+          const dx = to.x - from.x;
+          const dy = to.y - from.y;
+          const dist = Math.hypot(dx, dy);
 
-        if (dist > maxDist * 1.35 || pkt.fromIdx === pkt.toIdx) {
-          // Reassign to a nearby neighbor
-          const candidates: number[] = [];
-          for (let k = 0; k < nodes.length; k++) {
-            if (k === pkt.fromIdx) continue;
-            if (Math.hypot(nodes[k].x - from.x, nodes[k].y - from.y) < maxDist) {
-              candidates.push(k);
+          if (dist > maxDist * 1.35 || pkt.fromIdx === pkt.toIdx) {
+            const candidates: number[] = [];
+            for (let k = 0; k < nodes.length; k++) {
+              if (k === pkt.fromIdx) continue;
+              if (Math.hypot(nodes[k].x - from.x, nodes[k].y - from.y) < maxDist) {
+                candidates.push(k);
+              }
             }
+            if (candidates.length > 0) {
+              pkt.toIdx = candidates[Math.floor(Math.random() * candidates.length)];
+              pkt.progress = 0;
+            } else {
+              pkt.fromIdx = Math.floor(Math.random() * nodes.length);
+              pkt.toIdx = Math.floor(Math.random() * nodes.length);
+            }
+            continue;
           }
-          if (candidates.length > 0) {
-            pkt.toIdx = candidates[Math.floor(Math.random() * candidates.length)];
+
+          pkt.progress += pkt.speed;
+          if (pkt.progress >= 1) {
+            pkt.fromIdx = pkt.toIdx;
             pkt.progress = 0;
-          } else {
-            pkt.fromIdx = Math.floor(Math.random() * nodes.length);
-            pkt.toIdx = Math.floor(Math.random() * nodes.length);
-          }
-          continue;
-        }
-
-        pkt.progress += pkt.speed;
-        if (pkt.progress >= 1) {
-          pkt.fromIdx = pkt.toIdx;
-          pkt.progress = 0;
-          const nextCandidates: number[] = [];
-          for (let k = 0; k < nodes.length; k++) {
-            if (k === pkt.fromIdx) continue;
-            if (
-              Math.hypot(
-                nodes[k].x - nodes[pkt.fromIdx].x,
-                nodes[k].y - nodes[pkt.fromIdx].y
-              ) < maxDist
-            ) {
-              nextCandidates.push(k);
+            const nextCandidates: number[] = [];
+            for (let k = 0; k < nodes.length; k++) {
+              if (k === pkt.fromIdx) continue;
+              if (
+                Math.hypot(
+                  nodes[k].x - nodes[pkt.fromIdx].x,
+                  nodes[k].y - nodes[pkt.fromIdx].y
+                ) < maxDist
+              ) {
+                nextCandidates.push(k);
+              }
+            }
+            if (nextCandidates.length > 0) {
+              pkt.toIdx =
+                nextCandidates[Math.floor(Math.random() * nextCandidates.length)];
             }
           }
-          if (nextCandidates.length > 0) {
-            pkt.toIdx =
-              nextCandidates[Math.floor(Math.random() * nextCandidates.length)];
-          }
+
+          const px = from.x + dx * pkt.progress;
+          const py = from.y + dy * pkt.progress;
+
+          const grad = ctx.createRadialGradient(px, py, 0, px, py, 9);
+          grad.addColorStop(0, pkt.color);
+          grad.addColorStop(1, 'rgba(34, 211, 238, 0)');
+          ctx.beginPath();
+          ctx.arc(px, py, 9, 0, Math.PI * 2);
+          ctx.fillStyle = grad;
+          ctx.fill();
+
+          ctx.beginPath();
+          ctx.arc(px, py, 2.1, 0, Math.PI * 2);
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fill();
         }
-
-        const px = from.x + dx * pkt.progress;
-        const py = from.y + dy * pkt.progress;
-
-        // Packet glow
-        const grad = ctx.createRadialGradient(px, py, 0, px, py, 9);
-        grad.addColorStop(0, pkt.color);
-        grad.addColorStop(1, 'rgba(34, 211, 238, 0)');
-        ctx.beginPath();
-        ctx.arc(px, py, 9, 0, Math.PI * 2);
-        ctx.fillStyle = grad;
-        ctx.fill();
-
-        ctx.beginPath();
-        ctx.arc(px, py, 2.1, 0, Math.PI * 2);
-        ctx.fillStyle = '#FFFFFF';
-        ctx.fill();
       }
 
-      // Draw server nodes
       for (const node of nodes) {
         if (node.isHub) {
-          const pulseRadius = node.radius + 7 + Math.sin(node.pulsePhase) * 2.5;
+          const pulseRadius = node.radius + 7 + (stepMotion ? Math.sin(node.pulsePhase) * 2.5 : 0);
           ctx.beginPath();
           ctx.arc(node.x, node.y, pulseRadius, 0, Math.PI * 2);
           ctx.strokeStyle = 'rgba(34, 211, 238, 0.25)';
@@ -243,7 +236,7 @@ export const NetworkBackground: React.FC = () => {
 
           if (node.label) {
             ctx.font = '500 10px "JetBrains Mono", monospace';
-            ctx.fillStyle = 'rgba(186, 230, 253, 0.6)';
+            ctx.fillStyle = 'rgba(186, 230, 253, 0.65)';
             ctx.fillText(node.label, node.x + 9, node.y + 3);
           }
         } else {
@@ -253,15 +246,47 @@ export const NetworkBackground: React.FC = () => {
           ctx.fill();
         }
       }
-
-      animationFrameId = requestAnimationFrame(render);
     };
 
-    animationFrameId = requestAnimationFrame(render);
+    const tick = () => {
+      drawFrame(true);
+      animationFrameId = requestAnimationFrame(tick);
+    };
+
+    resize();
+    initScene();
+
+    if (prefersReduced) {
+      drawFrame(false);
+    } else {
+      animationFrameId = requestAnimationFrame(tick);
+    }
+
+    const handleResize = () => {
+      resize();
+      initScene();
+      if (prefersReduced) {
+        drawFrame(false);
+      }
+    };
+
+    const handleMotionChange = (e: MediaQueryListEvent) => {
+      prefersReduced = e.matches;
+      cancelAnimationFrame(animationFrameId);
+      if (prefersReduced) {
+        drawFrame(false);
+      } else {
+        animationFrameId = requestAnimationFrame(tick);
+      }
+    };
+
+    window.addEventListener('resize', handleResize);
+    motionQuery.addEventListener('change', handleMotionChange);
 
     return () => {
       cancelAnimationFrame(animationFrameId);
       window.removeEventListener('resize', handleResize);
+      motionQuery.removeEventListener('change', handleMotionChange);
     };
   }, []);
 

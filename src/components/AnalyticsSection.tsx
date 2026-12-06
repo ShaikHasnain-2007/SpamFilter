@@ -93,7 +93,7 @@ export const AnalyticsSection: React.FC = () => {
   };
 
   return (
-    <section id="analytics" className="relative py-24">
+    <section id="analytics" className="relative border-t border-slate-900/80 py-20 sm:py-24">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <SectionHeader
@@ -107,23 +107,26 @@ export const AnalyticsSection: React.FC = () => {
             description="Evaluation metrics, latency profiles, and throughput curves comparing a single-JVM classifier against a horizontally distributed Java RMI cluster. Demo figures are illustrative and can be replaced with measured test-suite results."
           />
 
-          <div className="mb-12 flex items-center gap-2">
+          <div className="mb-10 flex items-center gap-2">
             <button
               type="button"
               onClick={() => setShowEditor((prev) => !prev)}
-              className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-slate-700/80 bg-slate-900/80 px-4 py-2 text-xs font-semibold text-slate-200 transition-colors hover:border-cyan-500/40 hover:text-white"
+              aria-expanded={showEditor}
+              className="pressable inline-flex min-h-[38px] cursor-pointer items-center gap-2 rounded-xl border border-slate-700/80 bg-slate-900/80 px-4 py-2 text-xs font-semibold text-slate-200 hover:border-cyan-500/45 hover:text-white"
             >
               <Sliders className="h-3.5 w-3.5 text-cyan-400" />
-              {showEditor ? 'Hide Benchmark Editor' : 'Replace with Measured Values'}
+              <span>
+                {showEditor ? 'Hide Benchmark Editor' : 'Replace with Measured Values'}
+              </span>
             </button>
             {isCustomData && (
               <button
                 type="button"
                 onClick={handleReset}
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-slate-800 bg-slate-950 px-3 py-2 text-xs text-slate-400 hover:text-white"
+                className="pressable inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-xl border border-slate-800 bg-slate-950 px-3 py-2 text-xs text-slate-300 hover:text-white"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
-                Reset Demo
+                <span>Reset Demo</span>
               </button>
             )}
           </div>
@@ -132,7 +135,7 @@ export const AnalyticsSection: React.FC = () => {
         {/* Optional inline editor to replace demo metrics with measured experiment results */}
         {showEditor && (
           <div className="glass-card mb-8 rounded-2xl p-5">
-            <div className="mb-3 flex items-center justify-between">
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
               <span className="font-mono text-xs font-semibold text-cyan-300 uppercase">
                 Custom Experimental Metrics Input
               </span>
@@ -152,7 +155,7 @@ export const AnalyticsSection: React.FC = () => {
                 ] as const
               ).map(([field, label]) => (
                 <label key={field} className="block">
-                  <span className="mb-1 block font-mono text-[10px] text-slate-400">
+                  <span className="mb-1 block font-mono text-[10px] text-slate-300">
                     {label}
                   </span>
                   <input
@@ -160,7 +163,7 @@ export const AnalyticsSection: React.FC = () => {
                     step="0.1"
                     value={metrics[field]}
                     onChange={(e) => handleMetricChange(field, e.target.value)}
-                    className="w-full rounded-lg border border-slate-700 bg-[#060912] px-3 py-1.5 font-mono text-xs text-white focus:border-cyan-400 focus:outline-none"
+                    className="tabular w-full rounded-lg border border-slate-700 bg-[#060912] px-3 py-2 font-mono text-xs text-white transition-colors duration-150 focus:border-cyan-400 focus:outline-none"
                   />
                 </label>
               ))}
@@ -179,14 +182,14 @@ export const AnalyticsSection: React.FC = () => {
               >
                 <div className="mb-3 flex items-center justify-between">
                   <Icon className={`h-4 w-4 ${card.accent}`} />
-                  <span className="font-mono text-[10px] text-slate-500">
+                  <span className="font-mono text-[10px] text-slate-400">
                     {isCustomData ? 'MEASURED' : 'DEMO'}
                   </span>
                 </div>
-                <div className={`font-mono text-2xl font-bold ${card.accent}`}>
+                <div className={`tabular font-mono text-2xl font-bold ${card.accent}`}>
                   {card.value}
                 </div>
-                <div className="mt-1 text-xs font-medium text-slate-400">
+                <div className="mt-1 text-xs font-medium text-slate-300">
                   {card.label}
                 </div>
               </div>
@@ -198,7 +201,7 @@ export const AnalyticsSection: React.FC = () => {
         <div className="mt-8 grid gap-6 lg:grid-cols-2">
           {/* Chart 1: Quality Metrics Across Evaluation Batches */}
           <div className="glass-card rounded-2xl p-6">
-            <div className="mb-4 flex items-center justify-between">
+            <div className="mb-4 flex items-center justify-between gap-2">
               <div>
                 <h3 className="text-base font-semibold text-white">
                   Classification Quality Profile
@@ -207,7 +210,7 @@ export const AnalyticsSection: React.FC = () => {
                   Illustrative batch progression (Accuracy, Precision, Recall %)
                 </p>
               </div>
-              <span className="rounded-md border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 font-mono text-[10px] text-amber-300">
+              <span className="rounded-md border border-amber-500/35 bg-amber-500/12 px-2 py-0.5 font-mono text-[10px] text-amber-200">
                 DEMO DATA
               </span>
             </div>
@@ -269,7 +272,7 @@ export const AnalyticsSection: React.FC = () => {
 
           {/* Chart 2: Standalone vs Distributed Throughput Scaling */}
           <div className="glass-card rounded-2xl p-6">
-            <div className="mb-4 flex items-center justify-between">
+            <div className="mb-4 flex items-center justify-between gap-2">
               <div>
                 <h3 className="text-base font-semibold text-white">
                   Standalone vs. Distributed Throughput
@@ -278,7 +281,7 @@ export const AnalyticsSection: React.FC = () => {
                   Illustrative concurrency scaling across 3 RMI classifier nodes (req/s)
                 </p>
               </div>
-              <span className="rounded-md border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 font-mono text-[10px] text-amber-300">
+              <span className="rounded-md border border-amber-500/35 bg-amber-500/12 px-2 py-0.5 font-mono text-[10px] text-amber-200">
                 DEMO DATA
               </span>
             </div>
@@ -330,7 +333,7 @@ export const AnalyticsSection: React.FC = () => {
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead>
-                <tr className="border-b border-slate-800/80 bg-slate-900/50 font-mono text-xs text-slate-400">
+                <tr className="border-b border-slate-800/80 bg-slate-900/50 font-mono text-xs text-slate-300">
                   <th className="px-6 py-3.5">Dimension</th>
                   <th className="px-6 py-3.5">Standalone Classifier</th>
                   <th className="px-6 py-3.5 text-cyan-300">Distributed RMI Classifier</th>
@@ -343,7 +346,7 @@ export const AnalyticsSection: React.FC = () => {
                     <td className="px-6 py-4 font-semibold text-white">{row.metric}</td>
                     <td className="px-6 py-4 text-slate-300">{row.standalone}</td>
                     <td className="px-6 py-4 text-cyan-200">{row.distributed}</td>
-                    <td className="px-6 py-4 text-slate-400">{row.note}</td>
+                    <td className="px-6 py-4 text-slate-300">{row.note}</td>
                   </tr>
                 ))}
               </tbody>

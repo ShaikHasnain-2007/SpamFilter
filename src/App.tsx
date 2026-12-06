@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { MotionConfig } from 'framer-motion';
 import { Navbar } from './components/Navbar';
 import { HeroSection } from './components/HeroSection';
 import { SpamDetectorDashboard } from './components/SpamDetectorDashboard';
@@ -37,21 +38,23 @@ export function App() {
   };
 
   return (
-    <div className="min-h-screen bg-[#070A12] text-slate-100">
-      <Navbar />
-      <main>
-        <HeroSection />
-        <SpamDetectorDashboard onNewClassification={handleNewClassification} />
-        <ArchitectureSection />
-        <PipelineSection />
-        <AnalyticsSection />
-        <SystemMonitorSection history={history} />
-        <FailureModesSection />
-        <JavaImplementationSection />
-        <TeamSection />
-      </main>
-      <Footer />
-    </div>
+    <MotionConfig reducedMotion="user">
+      <div className="min-h-screen bg-[#070A12] text-slate-100">
+        <Navbar />
+        <main>
+          <HeroSection />
+          <SpamDetectorDashboard onNewClassification={handleNewClassification} />
+          <ArchitectureSection />
+          <PipelineSection />
+          <AnalyticsSection />
+          <SystemMonitorSection history={history} />
+          <FailureModesSection />
+          <JavaImplementationSection />
+          <TeamSection />
+        </main>
+        <Footer />
+      </div>
+    </MotionConfig>
   );
 }
 

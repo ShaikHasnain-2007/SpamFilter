@@ -111,7 +111,7 @@ function highlightJavaLine(line: string): React.ReactNode[] {
 
   if (commentPart) {
     nodes.push(
-      <span key="comment" className="italic text-slate-500">
+      <span key="comment" className="italic text-slate-400">
         {commentPart}
       </span>
     );
@@ -141,7 +141,7 @@ export const JavaImplementationSection: React.FC = () => {
   const lines = activeTab.code.split('\n');
 
   return (
-    <section id="java" className="relative py-24">
+    <section id="java" className="relative border-t border-slate-900/80 py-20 sm:py-24">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <SectionHeader
           eyebrow="Java RMI Reference Code"
@@ -162,17 +162,17 @@ export const JavaImplementationSection: React.FC = () => {
                   onClick={() =>
                     handleCopy(JAVA_IMPLEMENTATION_TABS[0].code, 'quick-interface')
                   }
-                  className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-slate-700 bg-slate-900 px-2 py-1 font-mono text-[10px] text-slate-300 hover:border-cyan-500/40 hover:text-white"
+                  className="pressable inline-flex min-h-[30px] cursor-pointer items-center gap-1 rounded-md border border-slate-700 bg-slate-900 px-2.5 py-1 font-mono text-[11px] text-slate-200 hover:border-cyan-500/45 hover:text-white"
                 >
                   {copiedId === 'quick-interface' ? (
                     <>
                       <Check className="h-3 w-3 text-emerald-400" />
-                      Copied
+                      <span>Copied</span>
                     </>
                   ) : (
                     <>
                       <Copy className="h-3 w-3" />
-                      Copy
+                      <span>Copy</span>
                     </>
                   )}
                 </button>
@@ -189,36 +189,36 @@ export const JavaImplementationSection: React.FC = () => {
             <div className="glass-card rounded-2xl p-5">
               <div className="mb-3 flex items-center gap-2 font-mono text-xs font-semibold text-slate-200 uppercase">
                 <Terminal className="h-4 w-4 text-cyan-400" />
-                Distributed Lifecycle Steps
+                <span>Distributed Lifecycle Steps</span>
               </div>
-              <ul className="space-y-2.5 text-xs leading-relaxed text-slate-400">
+              <ul className="space-y-2.5 text-xs leading-relaxed text-slate-300">
                 <li className="flex gap-2">
-                  <span className="font-mono text-cyan-400">1.</span>
+                  <span className="tabular font-mono text-cyan-400">1.</span>
                   <span>
-                    <strong className="text-slate-200">Training-data loading:</strong> Server
+                    <strong className="text-white">Training-data loading:</strong> Server
                     JVMs load labeled spam/ham corpora at startup outside RMI calls.
                   </span>
                 </li>
                 <li className="flex gap-2">
-                  <span className="font-mono text-cyan-400">2.</span>
+                  <span className="tabular font-mono text-cyan-400">2.</span>
                   <span>
-                    <strong className="text-slate-200">Server registration:</strong>{' '}
+                    <strong className="text-white">Server registration:</strong>{' '}
                     <code className="text-cyan-300">LocateRegistry.createRegistry(1099)</code>{' '}
                     and <code className="text-cyan-300">registry.rebind("SpamService", stub)</code>.
                   </span>
                 </li>
                 <li className="flex gap-2">
-                  <span className="font-mono text-cyan-400">3.</span>
+                  <span className="tabular font-mono text-cyan-400">3.</span>
                   <span>
-                    <strong className="text-slate-200">Registry lookup & invocation:</strong>{' '}
+                    <strong className="text-white">Registry lookup & invocation:</strong>{' '}
                     Client resolves <code className="text-cyan-300">SpamService</code> stub
                     and invokes <code className="text-cyan-300">classify(msg)</code>.
                   </span>
                 </li>
                 <li className="flex gap-2">
-                  <span className="font-mono text-cyan-400">4.</span>
+                  <span className="tabular font-mono text-cyan-400">4.</span>
                   <span>
-                    <strong className="text-slate-200">Exception handling:</strong> Explicit
+                    <strong className="text-white">Exception handling:</strong> Explicit
                     catch blocks for <code className="text-violet-300">RemoteException</code>{' '}
                     and <code className="text-violet-300">NotBoundException</code>.
                   </span>
@@ -231,22 +231,24 @@ export const JavaImplementationSection: React.FC = () => {
           <div className="glass-card flex flex-col overflow-hidden rounded-2xl lg:col-span-8">
             {/* File Tabs */}
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800/80 bg-[#070B15] px-4 py-3">
-              <div className="flex flex-wrap gap-1.5">
+              <div className="flex flex-wrap gap-1.5" role="tablist" aria-label="Java implementation files">
                 {JAVA_IMPLEMENTATION_TABS.map((tab) => {
                   const active = tab.id === activeTab.id;
                   return (
                     <button
                       key={tab.id}
                       type="button"
+                      role="tab"
+                      aria-selected={active}
                       onClick={() => setActiveTabId(tab.id)}
-                      className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 font-mono text-xs transition-all ${
+                      className={`pressable inline-flex min-h-[34px] cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 font-mono text-xs ${
                         active
-                          ? 'bg-cyan-500/15 text-cyan-200 ring-1 ring-cyan-500/40'
-                          : 'text-slate-400 hover:bg-white/5 hover:text-slate-200'
+                          ? 'bg-cyan-500/18 text-cyan-200 ring-1 ring-cyan-500/45'
+                          : 'text-slate-300 hover:bg-white/5 hover:text-white'
                       }`}
                     >
                       <FileCode2 className="h-3.5 w-3.5" />
-                      {tab.filename}
+                      <span>{tab.filename}</span>
                     </button>
                   );
                 })}
@@ -255,17 +257,17 @@ export const JavaImplementationSection: React.FC = () => {
               <button
                 type="button"
                 onClick={() => handleCopy(activeTab.code, activeTab.id)}
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 font-mono text-xs text-slate-200 transition-colors hover:border-cyan-400/50 hover:text-white"
+                className="pressable inline-flex min-h-[34px] cursor-pointer items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 font-mono text-xs text-slate-200 hover:border-cyan-400/50 hover:text-white"
               >
                 {copiedId === activeTab.id ? (
                   <>
                     <Check className="h-3.5 w-3.5 text-emerald-400" />
-                    Copied
+                    <span>Copied</span>
                   </>
                 ) : (
                   <>
                     <Copy className="h-3.5 w-3.5" />
-                    Copy Code
+                    <span>Copy Code</span>
                   </>
                 )}
               </button>
@@ -274,7 +276,7 @@ export const JavaImplementationSection: React.FC = () => {
             {/* Active File Description */}
             <div className="border-b border-slate-800/60 bg-slate-900/35 px-5 py-3">
               <div className="text-sm font-semibold text-white">{activeTab.title}</div>
-              <div className="text-xs text-slate-400">{activeTab.subtitle}</div>
+              <div className="text-xs text-slate-300">{activeTab.subtitle}</div>
             </div>
 
             {/* Code Canvas */}
@@ -283,7 +285,7 @@ export const JavaImplementationSection: React.FC = () => {
                 <tbody>
                   {lines.map((line, index) => (
                     <tr key={index} className="hover:bg-white/[0.02]">
-                      <td className="w-10 select-none pr-4 text-right text-slate-600">
+                      <td className="tabular w-10 select-none pr-4 text-right text-slate-500">
                         {index + 1}
                       </td>
                       <td className="whitespace-pre">{highlightJavaLine(line)}</td>

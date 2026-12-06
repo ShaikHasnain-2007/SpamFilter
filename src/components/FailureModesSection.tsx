@@ -51,7 +51,7 @@ const MITIGATION_PILLARS = [
 
 export const FailureModesSection: React.FC = () => {
   return (
-    <section id="security" className="relative py-24">
+    <section id="security" className="relative border-t border-slate-900/80 py-20 sm:py-24">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <SectionHeader
           eyebrow="Resilience & Security"

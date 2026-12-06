@@ -69,7 +69,7 @@ export const SystemMonitorSection: React.FC<SystemMonitorSectionProps> = ({
   }, [history]);
 
   return (
-    <section id="monitor" className="relative py-24">
+    <section id="monitor" className="relative border-t border-slate-900/80 py-20 sm:py-24">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <SectionHeader
           eyebrow="Operational Telemetry"
@@ -81,7 +81,7 @@ export const SystemMonitorSection: React.FC<SystemMonitorSectionProps> = ({
         {/* Top Connection & Latency Strip */}
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <div className="glass-card rounded-2xl p-4">
-            <div className="flex items-center justify-between text-xs text-slate-400">
+            <div className="flex items-center justify-between text-xs text-slate-300">
               <span>Client Connection</span>
               <Radio className="h-4 w-4 text-emerald-400" />
             </div>
@@ -91,13 +91,13 @@ export const SystemMonitorSection: React.FC<SystemMonitorSectionProps> = ({
                 Connected (Demo Stub)
               </span>
             </div>
-            <div className="mt-1 font-mono text-[11px] text-slate-500">
+            <div className="mt-1 font-mono text-[11px] text-slate-400">
               Demo telemetry value
             </div>
           </div>
 
           <div className="glass-card rounded-2xl p-4">
-            <div className="flex items-center justify-between text-xs text-slate-400">
+            <div className="flex items-center justify-between text-xs text-slate-300">
               <span>RMI Registry Status</span>
               <Database className="h-4 w-4 text-cyan-400" />
             </div>
@@ -107,33 +107,33 @@ export const SystemMonitorSection: React.FC<SystemMonitorSectionProps> = ({
                 Port 1099 Conceptual
               </span>
             </div>
-            <div className="mt-1 font-mono text-[11px] text-slate-500">
+            <div className="mt-1 font-mono text-[11px] text-slate-400">
               Binding: SpamService (Demo)
             </div>
           </div>
 
           <div className="glass-card rounded-2xl p-4">
-            <div className="flex items-center justify-between text-xs text-slate-400">
+            <div className="flex items-center justify-between text-xs text-slate-300">
               <span>Active Classifier Nodes</span>
               <Server className="h-4 w-4 text-blue-400" />
             </div>
-            <div className="mt-2 font-mono text-xl font-bold text-blue-300">
+            <div className="tabular mt-2 font-mono text-xl font-bold text-blue-300">
               3 / 3 Nodes
             </div>
-            <div className="mt-1 font-mono text-[11px] text-slate-500">
+            <div className="mt-1 font-mono text-[11px] text-slate-400">
               Simulated node pool
             </div>
           </div>
 
           <div className="glass-card rounded-2xl p-4">
-            <div className="flex items-center justify-between text-xs text-slate-400">
+            <div className="flex items-center justify-between text-xs text-slate-300">
               <span>Simulated Response Latency</span>
               <Clock className="h-4 w-4 text-violet-400" />
             </div>
-            <div className="mt-2 font-mono text-xl font-bold text-violet-300">
+            <div className="tabular mt-2 font-mono text-xl font-bold text-violet-300">
               {avgLatency} ms
             </div>
-            <div className="mt-1 font-mono text-[11px] text-slate-500">
+            <div className="tabular mt-1 font-mono text-[11px] text-slate-400">
               Mean across {history.length} recent logs
             </div>
           </div>
@@ -150,7 +150,7 @@ export const SystemMonitorSection: React.FC<SystemMonitorSectionProps> = ({
                     Simulated Request Activity
                   </h3>
                 </div>
-                <span className="rounded border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 font-mono text-[10px] text-amber-300">
+                <span className="rounded border border-amber-500/35 bg-amber-500/12 px-2 py-0.5 font-mono text-[10px] text-amber-200">
                   DEMO VALUES
                 </span>
               </div>
@@ -209,13 +209,13 @@ export const SystemMonitorSection: React.FC<SystemMonitorSectionProps> = ({
                         <div className="font-mono text-xs font-semibold text-white">
                           {node.id}
                         </div>
-                        <div className="font-mono text-[11px] text-slate-400">
+                        <div className="tabular font-mono text-[11px] text-slate-400">
                           {node.host} · {node.modelVersion}
                         </div>
                       </div>
                     </div>
-                    <div className="flex items-center gap-4 font-mono text-[11px]">
-                      <span className="text-slate-400">CPU: {node.cpuLoad}</span>
+                    <div className="tabular flex items-center gap-4 font-mono text-[11px]">
+                      <span className="text-slate-300">CPU: {node.cpuLoad}</span>
                       <span className="text-cyan-300">{node.avgLatency}</span>
                       <span className="rounded bg-emerald-500/15 px-2 py-0.5 text-emerald-300">
                         {node.status}
@@ -238,16 +238,16 @@ export const SystemMonitorSection: React.FC<SystemMonitorSectionProps> = ({
                   Includes demo seed logs plus your live interactive analyses
                 </p>
               </div>
-              <span className="rounded border border-cyan-500/30 bg-cyan-500/10 px-2.5 py-0.5 font-mono text-[10px] text-cyan-300">
+              <span className="tabular rounded border border-cyan-500/30 bg-cyan-500/10 px-2.5 py-0.5 font-mono text-[10px] text-cyan-300">
                 {history.length} ENTRIES
               </span>
             </div>
 
-            <div className="flex-1 space-y-2.5 overflow-y-auto pr-1 max-h-[470px]">
+            <div className="max-h-[470px] flex-1 space-y-2.5 overflow-y-auto pr-1">
               {history.map((item) => (
                 <div
                   key={item.id}
-                  className="rounded-xl border border-slate-800/80 bg-[#070B16]/85 p-3.5 transition-colors hover:border-slate-700"
+                  className="rounded-xl border border-slate-800/80 bg-[#070B16]/85 p-3.5 transition-colors duration-150 hover:border-slate-700"
                 >
                   <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
@@ -260,20 +260,20 @@ export const SystemMonitorSection: React.FC<SystemMonitorSectionProps> = ({
                       >
                         {item.label}
                       </span>
-                      <span className="font-mono text-xs text-slate-300">
+                      <span className="tabular font-mono text-xs text-slate-200">
                         {item.confidence.toFixed(1)}%
                       </span>
-                      <span className="font-mono text-[11px] text-slate-500">
+                      <span className="font-mono text-[11px] text-slate-400">
                         via {item.nodeId}
                       </span>
                     </div>
-                    <div className="flex items-center gap-2 font-mono text-[11px] text-slate-500">
+                    <div className="tabular flex items-center gap-2 font-mono text-[11px] text-slate-400">
                       <span>{item.latencyMs} ms</span>
                       <span>·</span>
                       <span>{item.timestamp}</span>
                     </div>
                   </div>
-                  <p className="truncate font-mono text-xs text-slate-400">
+                  <p className="truncate font-mono text-xs text-slate-300">
                     {item.snippet}
                   </p>
                 </div>
