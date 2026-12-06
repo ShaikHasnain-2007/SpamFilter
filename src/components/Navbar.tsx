@@ -9,7 +9,7 @@ const NAV_ITEMS = [
   { label: 'Pipeline', href: '#pipeline' },
   { label: 'Analytics', href: '#analytics' },
   { label: 'Java Implementation', href: '#java' },
-  { label: 'Team', href: '#team' },
+  { label: 'Creator', href: '#team' },
 ];
 
 export const Navbar: React.FC = () => {
@@ -31,14 +31,14 @@ export const Navbar: React.FC = () => {
   };
 
   return (
-    <header
-      className={`fixed inset-x-0 top-0 z-50 transition-[background-color,border-color,box-shadow] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] ${
-        scrolled
-          ? 'border-b border-slate-800/80 bg-[#070A12]/88 backdrop-blur-xl shadow-[0_12px_36px_-14px_rgba(0,0,0,0.85)]'
-          : 'border-b border-transparent bg-[#070A12]/45 backdrop-blur-md'
-      }`}
-    >
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+    <header className="fixed inset-x-0 top-0 z-50 px-3 pt-3 sm:px-6 lg:px-8">
+      <div
+        className={`mx-auto flex h-14 max-w-7xl items-center justify-between rounded-2xl border px-4 transition-[background-color,border-color,box-shadow] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] sm:px-5 ${
+          scrolled
+            ? 'border-slate-700/75 bg-[#080C18]/92 backdrop-blur-xl shadow-[0_16px_42px_-14px_rgba(0,0,0,0.9)]'
+            : 'border-slate-800/70 bg-[#080C18]/72 backdrop-blur-lg'
+        }`}
+      >
         <a
           href="#home"
           onClick={(e) => {
@@ -47,20 +47,20 @@ export const Navbar: React.FC = () => {
           }}
           className="pressable group flex items-center gap-2.5 rounded-lg"
         >
-          <div className="relative flex h-9 w-9 items-center justify-center rounded-xl border border-cyan-500/35 bg-cyan-500/12 shadow-[0_4px_18px_-4px_rgba(6,182,212,0.4)] transition-colors duration-150 group-hover:border-cyan-400/55">
-            <Shield className="h-4.5 w-4.5 text-cyan-300" />
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-cyan-400/40 bg-cyan-400/12 text-cyan-300 transition-colors duration-150 group-hover:bg-cyan-400/20">
+            <Shield className="h-4 w-4" />
           </div>
           <div className="flex flex-col">
-            <span className="text-sm font-semibold tracking-tight text-white">
-              SpamFilter<span className="text-cyan-400">.RMI</span>
+            <span className="font-mono text-sm font-bold tracking-tight text-white">
+              SpamFilter<span className="text-cyan-300">.RMI</span>
             </span>
             <span className="hidden font-mono text-[10px] tracking-wider text-slate-400 sm:block">
-              DECENTRALIZED ENGINE
+              BY SHAIK HASNAIN
             </span>
           </div>
         </a>
 
-        <nav className="hidden items-center gap-1 lg:flex" aria-label="Primary navigation">
+        <nav className="hidden items-center gap-0.5 lg:flex" aria-label="Primary navigation">
           {NAV_ITEMS.map((item) => (
             <a
               key={item.href}
@@ -69,24 +69,24 @@ export const Navbar: React.FC = () => {
                 e.preventDefault();
                 handleNavigate(item.href);
               }}
-              className="pressable rounded-lg px-3 py-2 text-sm font-medium text-slate-300 hover:bg-white/5 hover:text-white"
+              className="pressable rounded-lg px-3 py-1.5 text-xs font-medium text-slate-300 hover:bg-white/6 hover:text-white"
             >
               {item.label}
             </a>
           ))}
         </nav>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2.5">
           <a
             href="#detector"
             onClick={(e) => {
               e.preventDefault();
               handleNavigate('#detector');
             }}
-            className="pressable hidden items-center gap-1.5 rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white shadow-[0_6px_22px_-4px_rgba(37,99,235,0.6)] hover:bg-blue-500 sm:inline-flex"
+            className="pressable hidden items-center gap-1.5 rounded-xl bg-cyan-400 px-3.5 py-2 text-xs font-bold text-slate-950 shadow-[0_6px_22px_-6px_rgba(34,211,238,0.65)] hover:bg-cyan-300 sm:inline-flex"
           >
             <span>Launch Detector</span>
-            <ArrowUpRight className="h-4 w-4" />
+            <ArrowUpRight className="h-3.5 w-3.5" />
           </a>
 
           <button
@@ -94,9 +94,9 @@ export const Navbar: React.FC = () => {
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-expanded={mobileOpen}
             aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
-            className="pressable inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg border border-slate-800 bg-slate-900/75 text-slate-300 hover:border-slate-700 hover:text-white lg:hidden"
+            className="pressable inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border border-slate-700/80 bg-slate-900/80 text-slate-200 hover:border-slate-600 hover:text-white lg:hidden"
           >
-            {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            {mobileOpen ? <X className="h-4.5 w-4.5" /> : <Menu className="h-4.5 w-4.5" />}
           </button>
         </div>
       </div>
@@ -108,9 +108,9 @@ export const Navbar: React.FC = () => {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -6 }}
             transition={{ duration: 0.2, ease: [0.32, 0.72, 0, 1] }}
-            className="border-b border-slate-800/80 bg-[#070A12]/95 backdrop-blur-xl lg:hidden"
+            className="mx-auto mt-2 max-w-7xl rounded-2xl border border-slate-800 bg-[#080C18]/96 p-3 backdrop-blur-xl shadow-2xl lg:hidden"
           >
-            <div className="space-y-1 px-4 py-4">
+            <div className="space-y-1">
               {NAV_ITEMS.map((item) => (
                 <a
                   key={item.href}
@@ -119,7 +119,7 @@ export const Navbar: React.FC = () => {
                     e.preventDefault();
                     handleNavigate(item.href);
                   }}
-                  className="pressable block rounded-lg px-3 py-2.5 text-sm font-medium text-slate-300 hover:bg-white/5 hover:text-white"
+                  className="pressable block rounded-xl px-3 py-2.5 text-sm font-medium text-slate-300 hover:bg-white/6 hover:text-white"
                 >
                   {item.label}
                 </a>
@@ -130,7 +130,7 @@ export const Navbar: React.FC = () => {
                   e.preventDefault();
                   handleNavigate('#detector');
                 }}
-                className="pressable mt-3 flex w-full items-center justify-center gap-1.5 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-500"
+                className="pressable mt-2 flex w-full items-center justify-center gap-1.5 rounded-xl bg-cyan-400 px-4 py-2.5 text-sm font-bold text-slate-950 hover:bg-cyan-300"
               >
                 <span>Launch Detector</span>
                 <ArrowUpRight className="h-4 w-4" />

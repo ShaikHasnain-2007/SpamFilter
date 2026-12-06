@@ -8,14 +8,14 @@ export const Footer: React.FC = () => {
         <div className="flex flex-col items-start justify-between gap-8 md:flex-row md:items-center">
           <div className="max-w-xl">
             <div className="flex items-center gap-2.5">
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-cyan-500/30 bg-cyan-500/10 text-cyan-300">
+              <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-cyan-500/30 bg-cyan-500/12 text-cyan-300">
                 <Shield className="h-4 w-4" />
               </div>
               <h2 className="text-base font-bold tracking-tight text-white">
                 Decentralized Spam Filter Engine
               </h2>
             </div>
-            <p className="mt-3 text-sm leading-relaxed text-slate-400">
+            <p className="mt-3 text-sm leading-relaxed text-slate-300">
               Exploring intelligent, distributed and modular spam detection through Java RMI
               and Naive Bayes.
             </p>
@@ -26,7 +26,7 @@ export const Footer: React.FC = () => {
               Advanced Java Project | AI/ML Application
             </span>
             <span className="font-mono text-[11px] text-slate-400">
-              Frontend Demo Engine · Java RMI Integration-Ready Architecture
+              Engineered by Shaik Hasnain · Hasnain-NB v2.0
             </span>
           </div>
         </div>

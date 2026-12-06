@@ -10,7 +10,7 @@ export const PipelineSection: React.FC = () => {
   const reduceMotion = useReducedMotion();
 
   return (
-    <section id="pipeline" className="relative border-t border-slate-900/80 py-20 sm:py-24">
+    <section id="pipeline" className="relative border-t border-slate-900/90 py-20 sm:py-24">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <SectionHeader
           eyebrow="Inference Workflow"
@@ -19,7 +19,7 @@ export const PipelineSection: React.FC = () => {
         />
 
         {/* Horizontal Animated 8-Stage Pipeline */}
-        <div className="glass-card rounded-2xl p-5 sm:p-6">
+        <div className="cyber-panel rounded-3xl p-5 sm:p-6">
           <div className="flex items-stretch gap-2 overflow-x-auto pb-3">
             {PIPELINE_STAGES.map((stage, idx) => {
               const isActive = idx === activeIndex;
@@ -29,10 +29,10 @@ export const PipelineSection: React.FC = () => {
                     type="button"
                     onClick={() => setActiveIndex(idx)}
                     aria-pressed={isActive}
-                    className={`pressable relative flex min-w-[140px] flex-1 cursor-pointer flex-col justify-between rounded-xl border p-3.5 text-left ${
+                    className={`pressable relative flex min-w-[138px] flex-1 cursor-pointer flex-col justify-between rounded-xl border p-3.5 text-left ${
                       isActive
                         ? 'border-cyan-400/65 bg-cyan-500/16 shadow-[0_8px_22px_-8px_rgba(34,211,238,0.4)]'
-                        : 'border-slate-800/90 bg-[#070B16]/85 hover:border-slate-700 hover:bg-slate-900/80'
+                        : 'border-slate-800/90 bg-[#060912]/90 hover:border-slate-700 hover:bg-slate-900/85'
                     }`}
                   >
                     <div className="mb-2 flex items-center justify-between">
@@ -81,33 +81,33 @@ export const PipelineSection: React.FC = () => {
             initial={{ opacity: 0, y: 6 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.2, ease: [0.23, 1, 0.32, 1] }}
-            className="mt-5 rounded-xl border border-slate-800/90 bg-[#060912] p-5"
+            className="mt-5 rounded-2xl border border-slate-800/90 bg-[#050811] p-5 sm:p-6"
           >
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800/80 pb-3">
               <div>
                 <span className="tabular font-mono text-xs text-cyan-400">
                   STAGE 0{activeStage.index} / 08
                 </span>
-                <h3 className="text-lg font-bold text-white">{activeStage.title}</h3>
+                <h3 className="text-xl font-bold text-white">{activeStage.title}</h3>
               </div>
               <span className="rounded-lg border border-slate-800 bg-slate-900 px-3 py-1 font-mono text-[11px] text-slate-300">
-                Click stages above to step through
+                Interactive Stage Debugger
               </span>
             </div>
 
             <p className="mt-3 text-sm text-slate-300">{activeStage.summary}</p>
 
             <div className="mt-4 grid gap-4 md:grid-cols-2">
-              <div className="rounded-xl border border-slate-800 bg-slate-950/75 p-3.5">
-                <div className="mb-1 font-mono text-[10px] tracking-wider text-slate-400 uppercase">
+              <div className="rounded-xl border border-slate-800 bg-slate-950/80 p-4">
+                <div className="mb-1.5 font-mono text-[10px] tracking-wider text-slate-400 uppercase">
                   Stage Input
                 </div>
                 <div className="font-mono text-xs text-slate-200 break-words">
                   {activeStage.inputSample}
                 </div>
               </div>
-              <div className="rounded-xl border border-cyan-500/25 bg-cyan-950/20 p-3.5">
-                <div className="mb-1 font-mono text-[10px] tracking-wider text-cyan-300 uppercase">
+              <div className="rounded-xl border border-cyan-500/30 bg-cyan-950/20 p-4">
+                <div className="mb-1.5 font-mono text-[10px] tracking-wider text-cyan-300 uppercase">
                   Stage Output
                 </div>
                 <div className="font-mono text-xs text-cyan-100 break-words">
@@ -155,7 +155,7 @@ export const PipelineSection: React.FC = () => {
           </div>
 
           <div className="glass-card glass-card-hover rounded-2xl p-5">
-            <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl border border-violet-500/30 bg-violet-500/15 text-violet-300">
+            <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl border border-blue-400/30 bg-blue-500/12 text-blue-200">
               <Ban className="h-5 w-5" />
             </div>
             <h3 className="text-base font-semibold text-white">
@@ -166,7 +166,7 @@ export const PipelineSection: React.FC = () => {
               entire posterior score regardless of other evidence. Smoothing + log-sum-exp
               eliminates undefined log(0) faults.
             </p>
-            <div className="mt-3 rounded-lg border border-slate-800 bg-[#050811] px-3 py-2 font-mono text-[11px] text-violet-300">
+            <div className="mt-3 rounded-lg border border-slate-800 bg-[#050811] px-3 py-2 font-mono text-[11px] text-blue-300">
               unseen token ⇒ α / (N_c + α · |V|) &gt; 0
             </div>
           </div>

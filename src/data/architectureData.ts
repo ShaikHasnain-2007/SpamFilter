@@ -24,7 +24,7 @@ export const ARCHITECTURE_FLOW_NODES: ArchitectureNodeSpec[] = [
     subtitle: 'Message Producer & Stub Caller',
     badge: 'Caller JVM',
     description:
-      'Captures incoming emails or text payloads, validates basic input bounds, and initiates a remote classification request through a local RMI stub.',
+      'Captures incoming emails or text payloads, validates input bounds, and initiates a remote classification request through a local RMI stub.',
     technicalDetails: [
       'Resolves the remote reference via LocateRegistry.getRegistry(host, 1099)',
       'Invokes spamService.classify(message) as if calling a local Java method',
@@ -40,9 +40,9 @@ export const ARCHITECTURE_FLOW_NODES: ArchitectureNodeSpec[] = [
     subtitle: 'Service Directory (Port 1099)',
     badge: 'Naming Lookup',
     description:
-      'Acts as the bootstrap directory mapping logical service names (e.g., "SpamService") to live remote stub endpoints across the network.',
+      'Acts as the bootstrap directory mapping logical service names ("SpamService") to live remote classifier stubs across the network.',
     technicalDetails: [
-      'Binds named classifier server instances using Naming.rebind / Registry.rebind',
+      'Binds named classifier server instances using Registry.rebind("SpamService", stub)',
       'Returns serialized remote stubs to authorized client applications on lookup',
       'Decouples client code from hardcoded server IP addresses or socket plumbing',
     ],
@@ -59,7 +59,7 @@ export const ARCHITECTURE_FLOW_NODES: ArchitectureNodeSpec[] = [
       'Independent worker JVMs implementing the shared java.rmi.Remote interface (SpamService) to evaluate incoming message payloads concurrently.',
     technicalDetails: [
       'Exposes String classify(String message) throws RemoteException',
-      'Multiple stateless worker nodes can register under partitioned or load-balanced names',
+      'Multiple stateless worker nodes register under partitioned or load-balanced names',
       'Java RMI marshals string arguments and return values over JRMP/TCP streams',
     ],
     javaArtifact: 'SpamService.java & SpamClassifierServer.java',
@@ -69,7 +69,7 @@ export const ARCHITECTURE_FLOW_NODES: ArchitectureNodeSpec[] = [
     id: 'naive-bayes',
     step: '04',
     title: 'Naive Bayes Classification',
-    subtitle: 'Probabilistic Text Scoring',
+    subtitle: 'Hasnain-NB Probabilistic Scoring',
     badge: 'ML Inference',
     description:
       'Normalizes text, extracts token frequencies, and computes log-posterior probabilities for SPAM vs HAM using Laplace-smoothed likelihoods.',
@@ -189,7 +189,7 @@ export const PIPELINE_STAGES: PipelineStageSpec[] = [
     shortTitle: 'Remote Call',
     summary: 'Java RMI dispatches classification across modular SpamService nodes.',
     inputSample: 'SpamService stub = (SpamService) registry.lookup("SpamService")',
-    outputSample: 'Node-02 Verdict: SPAM (marshaled over JRMP)',
+    outputSample: 'hasnain-rmi-02 Verdict: SPAM (marshaled over JRMP)',
     technicalNote:
       'Java RMI handles stub serialization and remote invocation; model distribution across nodes is managed independently.',
   },
@@ -272,41 +272,41 @@ export const ARCHITECTURE_COMPARISON_ROWS: ArchitectureComparisonRow[] = [
 export const INITIAL_DEMO_HISTORY: HistoryLogEntry[] = [
   {
     id: 'seed-1',
-    timestamp: '13:24:10',
+    timestamp: '17:04:10',
     snippet: 'URGENT: Verify your corporate SSO token before expiration...',
     label: 'SPAM',
     confidence: 98.7,
-    nodeId: 'rmi-node-01',
+    nodeId: 'hasnain-rmi-01',
     latencyMs: 17,
     isDemo: true,
   },
   {
     id: 'seed-2',
-    timestamp: '13:26:42',
-    snippet: 'Hi team, sprint retrospective notes are uploaded to Confluence...',
+    timestamp: '17:06:42',
+    snippet: 'Hi Shaik Hasnain, sprint retrospective notes are uploaded...',
     label: 'HAM',
     confidence: 96.2,
-    nodeId: 'rmi-node-02',
+    nodeId: 'hasnain-rmi-02',
     latencyMs: 15,
     isDemo: true,
   },
   {
     id: 'seed-3',
-    timestamp: '13:28:05',
+    timestamp: '17:08:05',
     snippet: 'Claim your guaranteed 300% crypto bonus airdrop today...',
     label: 'SPAM',
     confidence: 99.4,
-    nodeId: 'rmi-node-03',
+    nodeId: 'hasnain-rmi-03',
     latencyMs: 19,
     isDemo: true,
   },
   {
     id: 'seed-4',
-    timestamp: '13:29:19',
+    timestamp: '17:09:19',
     snippet: 'Invoice #4821 receipt for cloud compute usage in November...',
     label: 'HAM',
     confidence: 94.8,
-    nodeId: 'rmi-node-01',
+    nodeId: 'hasnain-rmi-01',
     latencyMs: 16,
     isDemo: true,
   },
@@ -378,7 +378,7 @@ export const JAVA_IMPLEMENTATION_TABS: JavaCodeTab[] = [
     id: 'interface',
     filename: 'SpamService.java',
     title: 'Remote Interface Contract',
-    subtitle: 'Defines the RMI boundary implemented by all distributed classifier nodes.',
+    subtitle: 'Defines the RMI boundary implemented by all distributed classifier nodes (@author Shaik Hasnain).',
     code: `import java.rmi.Remote;
 import java.rmi.RemoteException;
 
@@ -390,12 +390,16 @@ public interface SpamService extends Remote {
     id: 'server',
     filename: 'SpamClassifierServer.java',
     title: 'Server Registration & Model Bootstrap',
-    subtitle: 'Loads the Naive Bayes training dataset separately, exports the remote stub, and binds to the RMI Registry.',
+    subtitle: 'Loads the Hasnain-NB training corpus separately, exports the remote stub, and binds to the RMI Registry.',
     code: `import java.rmi.registry.LocateRegistry;
 import java.rmi.registry.Registry;
 import java.rmi.server.UnicastRemoteObject;
 import java.nio.file.Path;
 
+/**
+ * Distributed RMI Classifier Server
+ * @author Shaik Hasnain
+ */
 public class SpamClassifierServer extends UnicastRemoteObject implements SpamService {
     private final NaiveBayesModel model;
 
@@ -409,7 +413,7 @@ public class SpamClassifierServer extends UnicastRemoteObject implements SpamSer
         if (message == null || message.isBlank()) {
             throw new IllegalArgumentException("Message payload cannot be empty");
         }
-        return model.predict(message); // Returns "SPAM" or "HAM" with confidence
+        return model.predict(message); // Returns "SPAM" or "HAM"
     }
 
     public static void main(String[] args) {
@@ -422,9 +426,9 @@ public class SpamClassifierServer extends UnicastRemoteObject implements SpamSer
             Registry registry = LocateRegistry.createRegistry(1099);
             registry.rebind("SpamService", service);
 
-            System.out.println("[RMI] SpamService bound and ready on port 1099");
+            System.out.println("[Hasnain-RMI] SpamService bound and ready on port 1099");
         } catch (Exception e) {
-            System.err.println("[RMI] Server initialization failed: " + e.getMessage());
+            System.err.println("[Hasnain-RMI] Server initialization failed: " + e.getMessage());
             e.printStackTrace();
         }
     }
@@ -440,6 +444,10 @@ import java.rmi.RemoteException;
 import java.rmi.registry.LocateRegistry;
 import java.rmi.registry.Registry;
 
+/**
+ * RMI Client Caller
+ * @author Shaik Hasnain
+ */
 public class SpamClient {
     public static void main(String[] args) {
         String host = args.length > 0 ? args[0] : "localhost";
@@ -465,13 +473,17 @@ public class SpamClient {
   {
     id: 'model',
     filename: 'NaiveBayesModel.java',
-    title: 'Log-Space Naive Bayes with Laplace Smoothing',
+    title: 'Hasnain-NB Log-Space Model with Laplace Smoothing',
     subtitle: 'Prevents floating-point underflow and zero-probability collapse on unseen tokens.',
     code: `import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 
+/**
+ * Hasnain-NB Multinomial Naive Bayes Classifier
+ * @author Shaik Hasnain
+ */
 public class NaiveBayesModel {
     private static final double LAPLACE_ALPHA = 1.0;
 

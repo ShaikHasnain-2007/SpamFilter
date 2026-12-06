@@ -51,7 +51,7 @@ const MITIGATION_PILLARS = [
 
 export const FailureModesSection: React.FC = () => {
   return (
-    <section id="security" className="relative border-t border-slate-900/80 py-20 sm:py-24">
+    <section id="security" className="relative border-t border-slate-900/90 py-20 sm:py-24">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <SectionHeader
           eyebrow="Resilience & Security"
@@ -65,11 +65,11 @@ export const FailureModesSection: React.FC = () => {
             return (
               <div
                 key={item.title}
-                className="glass-card glass-card-hover flex flex-col justify-between rounded-2xl p-6"
+                className="cyber-panel glass-card-hover flex flex-col justify-between rounded-2xl p-6"
               >
                 <div>
                   <div className="mb-4 flex items-center justify-between">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-rose-500/30 bg-rose-500/10 text-rose-300">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-rose-500/30 bg-rose-500/12 text-rose-300">
                       <Icon className="h-5 w-5" />
                     </div>
                     <span className="rounded-full border border-slate-700/80 bg-slate-900 px-2.5 py-0.5 font-mono text-[10px] text-slate-300 uppercase">
@@ -79,7 +79,7 @@ export const FailureModesSection: React.FC = () => {
 
                   <h3 className="text-base font-semibold text-white">{item.title}</h3>
 
-                  <div className="mt-3 flex items-start gap-2 text-xs leading-relaxed text-slate-400">
+                  <div className="mt-3 flex items-start gap-2 text-xs leading-relaxed text-slate-300">
                     <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-400" />
                     <span>{item.risk}</span>
                   </div>
@@ -88,7 +88,7 @@ export const FailureModesSection: React.FC = () => {
                 <div className="mt-5 rounded-xl border border-emerald-500/25 bg-emerald-950/20 p-3.5">
                   <div className="mb-1 flex items-center gap-1.5 font-mono text-[10px] font-semibold text-emerald-300 uppercase">
                     <ShieldCheck className="h-3.5 w-3.5" />
-                    {item.mitigationTag}
+                    <span>{item.mitigationTag}</span>
                   </div>
                   <p className="text-xs leading-relaxed text-slate-300">
                     {item.mitigation}
@@ -100,7 +100,7 @@ export const FailureModesSection: React.FC = () => {
         </div>
 
         {/* Mitigation Strategy Summary Strip */}
-        <div className="glass-card mt-8 rounded-2xl p-6">
+        <div className="cyber-panel mt-6 rounded-2xl p-6">
           <div className="mb-4 flex items-center gap-2">
             <ShieldCheck className="h-4.5 w-4.5 text-cyan-400" />
             <h3 className="font-mono text-xs font-semibold tracking-wider text-cyan-300 uppercase">
@@ -111,10 +111,10 @@ export const FailureModesSection: React.FC = () => {
             {MITIGATION_PILLARS.map((pillar) => (
               <div
                 key={pillar.title}
-                className="rounded-xl border border-slate-800/80 bg-[#070B16]/80 p-3.5"
+                className="rounded-xl border border-slate-800/80 bg-[#060912]/90 p-3.5"
               >
                 <div className="text-xs font-semibold text-white">{pillar.title}</div>
-                <p className="mt-1.5 text-[11px] leading-relaxed text-slate-400">
+                <p className="mt-1.5 text-[11px] leading-relaxed text-slate-300">
                   {pillar.summary}
                 </p>
               </div>

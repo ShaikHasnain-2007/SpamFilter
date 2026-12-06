@@ -5,10 +5,20 @@ import type {
 } from '../types/spam';
 
 /**
- * Illustrative training corpus for the frontend Multinomial Naive Bayes demonstration.
- * Note: This is a compact client-side demo dataset designed to illustrate Naive Bayes
- * tokenization, Laplace smoothing, log-probability inference, and feature attribution.
+ * Hasnain-NB v2.0 — Illustrative Multinomial Naive Bayes text classifier
+ * authored by Shaik Hasnain for the Decentralized Spam Filter Engine.
+ *
+ * Note: This runs locally in the browser as a transparent, real-time demo model
+ * with log-space posterior inference, Laplace smoothing (alpha = 1.0), and
+ * token-level log-odds attribution.
  */
+export const MODEL_METADATA = {
+  modelName: 'Hasnain-NB v2.0',
+  author: 'Shaik Hasnain',
+  smoothing: 'Laplace Add-One (α = 1.0)',
+  numericMode: 'Log-Space + Log-Sum-Exp',
+};
+
 const SPAM_TRAINING_SAMPLES: string[] = [
   'Congratulations you have won a free $1000 gift card claim now before offer expires',
   'URGENT verify your bank account immediately or your access will be suspended click link',
@@ -37,15 +47,15 @@ const HAM_TRAINING_SAMPLES: string[] = [
   'Your monthly AWS billing statement for October is available in the management console',
   'Thanks for sending the quarterly project report I have added feedback on section three',
   'Let us grab lunch near the campus library after the compiler design lab session',
-  'Hi Tejaswi please check the latest architecture diagram and slide deck updates',
+  'Hi Shaik Hasnain please check the latest Java RMI architecture diagram and benchmark updates',
   'Order confirmation your textbook shipment has been dispatched and arrives Thursday',
   'Code review feedback looks solid please add unit tests for the Naive Bayes tokenizer',
   'Reminder dentist appointment scheduled for Tuesday November 12 at 3:00 PM',
-  'Can you push the latest commit to the repository so we can run integration tests',
+  'Can you push the latest commit to the SpamFilter repository so we can run integration tests',
   'Happy birthday hope you have a wonderful weekend celebrating with family and friends',
   'Quarterly engineering sync agenda performance metrics roadmap and deployment schedule',
   'Please find attached the receipt for your recent train ticket reservation',
-  'Hey Anish I uploaded the benchmark script and updated the documentation README',
+  'Hey Hasnain I reviewed your Hasnain-NB v2.0 classifier module and updated the README',
   'Server maintenance window scheduled Sunday 02:00 UTC expected downtime 15 minutes',
   'Thanks for the clarification on Laplace smoothing that resolves the zero probability bug',
   'Let me know when you are free to rehearse the Advanced Java project presentation',
@@ -75,15 +85,15 @@ export const DEMO_SAMPLE_MESSAGES = [
   },
   {
     id: 'ham-engineering',
-    label: 'Engineering Review (Ham)',
+    label: 'RMI Code Review (Ham)',
     category: 'HAM' as const,
-    text: 'Hi team, please review the updated pull request for the Java RMI classifier service. I added unit tests for Laplace smoothing and exception handling in the registry lookup. Let us discuss during tomorrow sprint planning at 10:30 AM.',
+    text: 'Hi team, please review the updated pull request in SpamFilter for the Java RMI classifier service. I added unit tests for Laplace smoothing and exception handling in the registry lookup. Let us discuss during tomorrow sprint planning at 10:30 AM.',
   },
   {
     id: 'ham-academic',
-    label: 'Project Sync (Ham)',
+    label: 'Hasnain-NB Release Note (Ham)',
     category: 'HAM' as const,
-    text: 'Hey, I uploaded the latest presentation slides and architecture notes to the shared repository. Can you check the Naive Bayes section and let me know if any benchmark placeholders need updating before Friday?',
+    text: 'Hey Shaik Hasnain, I verified the Hasnain-NB v2.0 Naive Bayes tokenizer and pushed the updated architecture notes to the repository. Let me know when you are free to review the benchmark metrics before Friday.',
   },
 ];
 
@@ -126,7 +136,6 @@ export function normalizeAndTokenize(raw: string): {
     structuralSignals.push('__signal_caps_urgency__');
   }
 
-  // Normalization: lowercase, unify URLs/numbers softly while keeping descriptive words
   const normalizedText = raw
     .toLowerCase()
     .replace(/https?:\/\/\S+|www\.\S+/g, ' url_link ')
@@ -152,7 +161,7 @@ export function normalizeAndTokenize(raw: string): {
 }
 
 function buildTrainedDemoModel(): TrainedModel {
-  const alpha = 1.0; // Laplace smoothing parameter
+  const alpha = 1.0;
   const vocab = new Set<string>();
   const spamCounts = new Map<string, number>();
   const hamCounts = new Map<string, number>();
@@ -195,7 +204,7 @@ function buildTrainedDemoModel(): TrainedModel {
 
 const DEMO_MODEL = buildTrainedDemoModel();
 
-const DEMO_NODES = ['rmi-node-01', 'rmi-node-02', 'rmi-node-03'];
+const DEMO_NODES = ['hasnain-rmi-01', 'hasnain-rmi-02', 'hasnain-rmi-03'];
 
 const SIGNAL_HUMAN_LABELS: Record<string, string> = {
   __signal_url__: 'Embedded external URL detected',
@@ -262,7 +271,6 @@ export function runDemoNaiveBayesClassification(
     });
   }
 
-  // Log-sum-exp trick for numerically stable posterior probabilities
   const maxLog = Math.max(logPosteriorSpam, logPosteriorHam);
   const expSpam = Math.exp(logPosteriorSpam - maxLog);
   const expHam = Math.exp(logPosteriorHam - maxLog);
@@ -273,7 +281,6 @@ export function runDemoNaiveBayesClassification(
   const label = spamProbability >= 50 ? 'SPAM' : 'HAM';
   const confidence = label === 'SPAM' ? spamProbability : hamProbability;
 
-  // Sort contributions by absolute strength
   contributions.sort((a, b) => Math.abs(b.logOdds) - Math.abs(a.logOdds));
 
   const suspiciousKeywords = contributions
@@ -332,7 +339,7 @@ export function runDemoNaiveBayesClassification(
   }
 
   explanation.push(
-    `Laplace smoothing (α = ${alpha.toFixed(1)}) safely scored ${extractedFeatures.length} extracted features across a ${vocabSize}-token demo vocabulary without zero-probability underflow.`
+    `Hasnain-NB v2.0 Laplace smoothing (α = ${alpha.toFixed(1)}) scored ${extractedFeatures.length} features across a ${vocabSize}-token demo vocabulary without zero-probability collapse.`
   );
 
   const computeMs = Math.max(1, Math.round(performance.now() - start));

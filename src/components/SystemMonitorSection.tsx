@@ -25,28 +25,28 @@ interface SystemMonitorSectionProps {
 
 const DEMO_CLUSTER_NODES = [
   {
-    id: 'rmi-node-01',
+    id: 'hasnain-rmi-01',
     host: '10.0.4.11:1099',
     status: 'Online (Demo)',
     cpuLoad: '24%',
     avgLatency: '16 ms',
-    modelVersion: 'nb-v1.0-demo',
+    modelVersion: 'hasnain-nb-v2.0',
   },
   {
-    id: 'rmi-node-02',
+    id: 'hasnain-rmi-02',
     host: '10.0.4.12:1099',
     status: 'Online (Demo)',
     cpuLoad: '31%',
     avgLatency: '18 ms',
-    modelVersion: 'nb-v1.0-demo',
+    modelVersion: 'hasnain-nb-v2.0',
   },
   {
-    id: 'rmi-node-03',
+    id: 'hasnain-rmi-03',
     host: '10.0.4.13:1099',
     status: 'Standby (Demo)',
     cpuLoad: '14%',
     avgLatency: '19 ms',
-    modelVersion: 'nb-v1.0-demo',
+    modelVersion: 'hasnain-nb-v2.0',
   },
 ];
 
@@ -69,7 +69,7 @@ export const SystemMonitorSection: React.FC<SystemMonitorSectionProps> = ({
   }, [history]);
 
   return (
-    <section id="monitor" className="relative border-t border-slate-900/80 py-20 sm:py-24">
+    <section id="monitor" className="relative border-t border-slate-900/90 py-20 sm:py-24">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <SectionHeader
           eyebrow="Operational Telemetry"
@@ -78,9 +78,9 @@ export const SystemMonitorSection: React.FC<SystemMonitorSectionProps> = ({
           description="Simulated cluster telemetry illustrating client connectivity, RMI Registry health, modular classifier nodes, and classification audit history. Messages analyzed in the Live Detector above appear directly in the history feed."
         />
 
-        {/* Top Connection & Latency Strip */}
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <div className="glass-card rounded-2xl p-4">
+        {/* Unified Telemetry Strip */}
+        <div className="cyber-panel grid divide-y divide-slate-800/80 overflow-hidden rounded-2xl sm:grid-cols-2 sm:divide-x lg:grid-cols-4 lg:divide-y-0">
+          <div className="p-5">
             <div className="flex items-center justify-between text-xs text-slate-300">
               <span>Client Connection</span>
               <Radio className="h-4 w-4 text-emerald-400" />
@@ -96,7 +96,7 @@ export const SystemMonitorSection: React.FC<SystemMonitorSectionProps> = ({
             </div>
           </div>
 
-          <div className="glass-card rounded-2xl p-4">
+          <div className="p-5">
             <div className="flex items-center justify-between text-xs text-slate-300">
               <span>RMI Registry Status</span>
               <Database className="h-4 w-4 text-cyan-400" />
@@ -112,7 +112,7 @@ export const SystemMonitorSection: React.FC<SystemMonitorSectionProps> = ({
             </div>
           </div>
 
-          <div className="glass-card rounded-2xl p-4">
+          <div className="p-5">
             <div className="flex items-center justify-between text-xs text-slate-300">
               <span>Active Classifier Nodes</span>
               <Server className="h-4 w-4 text-blue-400" />
@@ -125,12 +125,12 @@ export const SystemMonitorSection: React.FC<SystemMonitorSectionProps> = ({
             </div>
           </div>
 
-          <div className="glass-card rounded-2xl p-4">
+          <div className="p-5">
             <div className="flex items-center justify-between text-xs text-slate-300">
               <span>Simulated Response Latency</span>
-              <Clock className="h-4 w-4 text-violet-400" />
+              <Clock className="h-4 w-4 text-cyan-300" />
             </div>
-            <div className="tabular mt-2 font-mono text-xl font-bold text-violet-300">
+            <div className="tabular mt-2 font-mono text-xl font-bold text-cyan-300">
               {avgLatency} ms
             </div>
             <div className="tabular mt-1 font-mono text-[11px] text-slate-400">
@@ -142,7 +142,7 @@ export const SystemMonitorSection: React.FC<SystemMonitorSectionProps> = ({
         <div className="mt-6 grid gap-6 lg:grid-cols-12">
           {/* Nodes & Activity Chart */}
           <div className="space-y-6 lg:col-span-6">
-            <div className="glass-card rounded-2xl p-6">
+            <div className="cyber-panel rounded-2xl p-6">
               <div className="mb-4 flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <Activity className="h-4 w-4 text-cyan-400" />
@@ -159,8 +159,8 @@ export const SystemMonitorSection: React.FC<SystemMonitorSectionProps> = ({
                   <AreaChart data={DEMO_TRAFFIC_TIMELINE}>
                     <defs>
                       <linearGradient id="reqActivityGrad" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="5%" stopColor="#3B82F6" stopOpacity={0.4} />
-                        <stop offset="95%" stopColor="#3B82F6" stopOpacity={0} />
+                        <stop offset="5%" stopColor="#22D3EE" stopOpacity={0.38} />
+                        <stop offset="95%" stopColor="#22D3EE" stopOpacity={0} />
                       </linearGradient>
                     </defs>
                     <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.1)" />
@@ -178,7 +178,7 @@ export const SystemMonitorSection: React.FC<SystemMonitorSectionProps> = ({
                       type="monotone"
                       dataKey="rps"
                       name="Requests/sec (Demo)"
-                      stroke="#38BDF8"
+                      stroke="#22D3EE"
                       fill="url(#reqActivityGrad)"
                       strokeWidth={2}
                     />
@@ -188,7 +188,7 @@ export const SystemMonitorSection: React.FC<SystemMonitorSectionProps> = ({
             </div>
 
             {/* Classifier Server Nodes */}
-            <div className="glass-card rounded-2xl p-6">
+            <div className="cyber-panel rounded-2xl p-6">
               <div className="mb-4 flex items-center justify-between">
                 <h3 className="text-base font-semibold text-white">
                   Classifier Server Nodes (Demo Visualization)
@@ -201,7 +201,7 @@ export const SystemMonitorSection: React.FC<SystemMonitorSectionProps> = ({
                 {DEMO_CLUSTER_NODES.map((node) => (
                   <div
                     key={node.id}
-                    className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-800/80 bg-[#070B16]/80 px-4 py-3"
+                    className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-800/80 bg-[#060912]/90 px-4 py-3"
                   >
                     <div className="flex items-center gap-3">
                       <CheckCircle2 className="h-4 w-4 text-emerald-400" />
@@ -228,7 +228,7 @@ export const SystemMonitorSection: React.FC<SystemMonitorSectionProps> = ({
           </div>
 
           {/* Classification History Log */}
-          <div className="glass-card flex flex-col rounded-2xl p-6 lg:col-span-6">
+          <div className="cyber-panel flex flex-col rounded-2xl p-6 lg:col-span-6">
             <div className="mb-4 flex items-center justify-between border-b border-slate-800/80 pb-3">
               <div>
                 <h3 className="text-base font-semibold text-white">
@@ -247,7 +247,7 @@ export const SystemMonitorSection: React.FC<SystemMonitorSectionProps> = ({
               {history.map((item) => (
                 <div
                   key={item.id}
-                  className="rounded-xl border border-slate-800/80 bg-[#070B16]/85 p-3.5 transition-colors duration-150 hover:border-slate-700"
+                  className="rounded-xl border border-slate-800/80 bg-[#060912]/90 p-3.5 transition-colors duration-150 hover:border-slate-700"
                 >
                   <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-2">

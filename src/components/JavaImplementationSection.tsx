@@ -53,9 +53,6 @@ const JAVA_TYPES = new Set([
   'double',
 ]);
 
-/**
- * Lightweight JSX Java syntax highlighter avoiding unsafe HTML injection.
- */
 function highlightJavaLine(line: string): React.ReactNode[] {
   const commentIndex = line.indexOf('//');
   const codePart = commentIndex >= 0 ? line.slice(0, commentIndex) : line;
@@ -83,7 +80,7 @@ function highlightJavaLine(line: string): React.ReactNode[] {
     }
     if (JAVA_KEYWORDS.has(tok)) {
       return (
-        <span key={i} className="font-medium text-violet-300">
+        <span key={i} className="font-medium text-sky-300">
           {tok}
         </span>
       );
@@ -141,18 +138,18 @@ export const JavaImplementationSection: React.FC = () => {
   const lines = activeTab.code.split('\n');
 
   return (
-    <section id="java" className="relative border-t border-slate-900/80 py-20 sm:py-24">
+    <section id="java" className="relative border-t border-slate-900/90 py-20 sm:py-24">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <SectionHeader
           eyebrow="Java RMI Reference Code"
           title="Java Implementation Blueprint"
-          description="Explore the SpamService remote contract, RMI Registry registration, client stub lookup with exception handling, and training-data bootstrap logic."
+          description="Explore the SpamService remote contract, RMI Registry registration, client stub lookup with exception handling, and Hasnain-NB training-data bootstrap logic."
         />
 
-        <div className="grid gap-8 lg:grid-cols-12">
-          {/* Left: Featured SpamService Contract & Architectural Steps */}
+        <div className="grid gap-6 lg:grid-cols-12">
+          {/* Left: Featured SpamService Contract & Lifecycle */}
           <div className="space-y-5 lg:col-span-4">
-            <div className="glass-card rounded-2xl p-5">
+            <div className="cyber-panel rounded-2xl p-5">
               <div className="mb-3 flex items-center justify-between">
                 <span className="font-mono text-xs font-semibold text-cyan-300">
                   CORE REMOTE INTERFACE
@@ -162,7 +159,7 @@ export const JavaImplementationSection: React.FC = () => {
                   onClick={() =>
                     handleCopy(JAVA_IMPLEMENTATION_TABS[0].code, 'quick-interface')
                   }
-                  className="pressable inline-flex min-h-[30px] cursor-pointer items-center gap-1 rounded-md border border-slate-700 bg-slate-900 px-2.5 py-1 font-mono text-[11px] text-slate-200 hover:border-cyan-500/45 hover:text-white"
+                  className="pressable inline-flex min-h-[30px] cursor-pointer items-center gap-1 rounded-md border border-slate-700 bg-slate-900 px-2.5 py-1 font-mono text-[11px] text-slate-200 hover:border-cyan-400/50 hover:text-white"
                 >
                   {copiedId === 'quick-interface' ? (
                     <>
@@ -186,7 +183,7 @@ export const JavaImplementationSection: React.FC = () => {
               </pre>
             </div>
 
-            <div className="glass-card rounded-2xl p-5">
+            <div className="cyber-panel rounded-2xl p-5">
               <div className="mb-3 flex items-center gap-2 font-mono text-xs font-semibold text-slate-200 uppercase">
                 <Terminal className="h-4 w-4 text-cyan-400" />
                 <span>Distributed Lifecycle Steps</span>
@@ -219,18 +216,17 @@ export const JavaImplementationSection: React.FC = () => {
                   <span className="tabular font-mono text-cyan-400">4.</span>
                   <span>
                     <strong className="text-white">Exception handling:</strong> Explicit
-                    catch blocks for <code className="text-violet-300">RemoteException</code>{' '}
-                    and <code className="text-violet-300">NotBoundException</code>.
+                    catch blocks for <code className="text-sky-300">RemoteException</code>{' '}
+                    and <code className="text-sky-300">NotBoundException</code>.
                   </span>
                 </li>
               </ul>
             </div>
           </div>
 
-          {/* Right: Interactive Multi-File Java Code Explorer */}
-          <div className="glass-card flex flex-col overflow-hidden rounded-2xl lg:col-span-8">
-            {/* File Tabs */}
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800/80 bg-[#070B15] px-4 py-3">
+          {/* Right: Interactive IDE Explorer */}
+          <div className="cyber-panel-elevated flex flex-col overflow-hidden rounded-2xl lg:col-span-8">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800/80 bg-[#060913] px-4 py-3">
               <div className="flex flex-wrap gap-1.5" role="tablist" aria-label="Java implementation files">
                 {JAVA_IMPLEMENTATION_TABS.map((tab) => {
                   const active = tab.id === activeTab.id;
@@ -243,7 +239,7 @@ export const JavaImplementationSection: React.FC = () => {
                       onClick={() => setActiveTabId(tab.id)}
                       className={`pressable inline-flex min-h-[34px] cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 font-mono text-xs ${
                         active
-                          ? 'bg-cyan-500/18 text-cyan-200 ring-1 ring-cyan-500/45'
+                          ? 'bg-cyan-400/18 text-cyan-200 ring-1 ring-cyan-400/45'
                           : 'text-slate-300 hover:bg-white/5 hover:text-white'
                       }`}
                     >
@@ -273,13 +269,11 @@ export const JavaImplementationSection: React.FC = () => {
               </button>
             </div>
 
-            {/* Active File Description */}
             <div className="border-b border-slate-800/60 bg-slate-900/35 px-5 py-3">
               <div className="text-sm font-semibold text-white">{activeTab.title}</div>
               <div className="text-xs text-slate-300">{activeTab.subtitle}</div>
             </div>
 
-            {/* Code Canvas */}
             <div className="flex-1 overflow-x-auto bg-[#05070E] p-5 font-mono text-xs leading-6 sm:text-[13px]">
               <table className="w-full border-collapse">
                 <tbody>

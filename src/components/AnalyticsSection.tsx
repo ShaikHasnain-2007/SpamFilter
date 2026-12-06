@@ -55,7 +55,7 @@ export const AnalyticsSection: React.FC = () => {
       label: 'Recall',
       value: `${metrics.recall.toFixed(1)}%`,
       icon: Radar,
-      accent: 'text-violet-300',
+      accent: 'text-sky-300',
     },
     {
       key: 'f1Score' as const,
@@ -93,7 +93,7 @@ export const AnalyticsSection: React.FC = () => {
   };
 
   return (
-    <section id="analytics" className="relative border-t border-slate-900/80 py-20 sm:py-24">
+    <section id="analytics" className="relative border-t border-slate-900/90 py-20 sm:py-24">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <SectionHeader
@@ -112,7 +112,7 @@ export const AnalyticsSection: React.FC = () => {
               type="button"
               onClick={() => setShowEditor((prev) => !prev)}
               aria-expanded={showEditor}
-              className="pressable inline-flex min-h-[38px] cursor-pointer items-center gap-2 rounded-xl border border-slate-700/80 bg-slate-900/80 px-4 py-2 text-xs font-semibold text-slate-200 hover:border-cyan-500/45 hover:text-white"
+              className="pressable inline-flex min-h-[38px] cursor-pointer items-center gap-2 rounded-xl border border-slate-700/80 bg-slate-900/80 px-4 py-2 text-xs font-semibold text-slate-200 hover:border-cyan-400/50 hover:text-white"
             >
               <Sliders className="h-3.5 w-3.5 text-cyan-400" />
               <span>
@@ -132,9 +132,9 @@ export const AnalyticsSection: React.FC = () => {
           </div>
         </div>
 
-        {/* Optional inline editor to replace demo metrics with measured experiment results */}
+        {/* Optional inline editor */}
         {showEditor && (
-          <div className="glass-card mb-8 rounded-2xl p-5">
+          <div className="cyber-panel mb-8 rounded-2xl p-5">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
               <span className="font-mono text-xs font-semibold text-cyan-300 uppercase">
                 Custom Experimental Metrics Input
@@ -163,7 +163,7 @@ export const AnalyticsSection: React.FC = () => {
                     step="0.1"
                     value={metrics[field]}
                     onChange={(e) => handleMetricChange(field, e.target.value)}
-                    className="tabular w-full rounded-lg border border-slate-700 bg-[#060912] px-3 py-2 font-mono text-xs text-white transition-colors duration-150 focus:border-cyan-400 focus:outline-none"
+                    className="tabular w-full rounded-lg border border-slate-700 bg-[#050811] px-3 py-2 font-mono text-xs text-white transition-colors duration-150 focus:border-cyan-400 focus:outline-none"
                   />
                 </label>
               ))}
@@ -171,15 +171,12 @@ export const AnalyticsSection: React.FC = () => {
           </div>
         )}
 
-        {/* 6 Metric Cards */}
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-6">
+        {/* Unified Bento KPI Strip */}
+        <div className="cyber-panel grid grid-cols-2 divide-x divide-y divide-slate-800/80 overflow-hidden rounded-2xl sm:grid-cols-3 lg:grid-cols-6 lg:divide-y-0">
           {metricCards.map((card) => {
             const Icon = card.icon;
             return (
-              <div
-                key={card.key}
-                className="glass-card glass-card-hover rounded-2xl p-4"
-              >
+              <div key={card.key} className="p-5 transition-colors duration-150 hover:bg-white/[0.02]">
                 <div className="mb-3 flex items-center justify-between">
                   <Icon className={`h-4 w-4 ${card.accent}`} />
                   <span className="font-mono text-[10px] text-slate-400">
@@ -198,9 +195,8 @@ export const AnalyticsSection: React.FC = () => {
         </div>
 
         {/* Interactive Recharts Grid */}
-        <div className="mt-8 grid gap-6 lg:grid-cols-2">
-          {/* Chart 1: Quality Metrics Across Evaluation Batches */}
-          <div className="glass-card rounded-2xl p-6">
+        <div className="mt-6 grid gap-6 lg:grid-cols-2">
+          <div className="cyber-panel rounded-2xl p-6">
             <div className="mb-4 flex items-center justify-between gap-2">
               <div>
                 <h3 className="text-base font-semibold text-white">
@@ -261,7 +257,7 @@ export const AnalyticsSection: React.FC = () => {
                     type="monotone"
                     dataKey="recall"
                     name="Recall %"
-                    stroke="#A78BFA"
+                    stroke="#38BDF8"
                     fill="transparent"
                     strokeWidth={2}
                   />
@@ -270,8 +266,7 @@ export const AnalyticsSection: React.FC = () => {
             </div>
           </div>
 
-          {/* Chart 2: Standalone vs Distributed Throughput Scaling */}
-          <div className="glass-card rounded-2xl p-6">
+          <div className="cyber-panel rounded-2xl p-6">
             <div className="mb-4 flex items-center justify-between gap-2">
               <div>
                 <h3 className="text-base font-semibold text-white">
@@ -320,8 +315,8 @@ export const AnalyticsSection: React.FC = () => {
           </div>
         </div>
 
-        {/* Comparison Table: Standalone vs Distributed Classifier */}
-        <div className="glass-card mt-8 overflow-hidden rounded-2xl">
+        {/* Comparison Table */}
+        <div className="cyber-panel mt-6 overflow-hidden rounded-2xl">
           <div className="border-b border-slate-800/80 px-6 py-4">
             <h3 className="text-base font-semibold text-white">
               Standalone Classifier vs. Distributed RMI Classifier
