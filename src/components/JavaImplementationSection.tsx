@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Copy, Check, FileCode2, Terminal } from 'lucide-react';
+import { Copy, Check, FileCode2, Terminal, Play } from 'lucide-react';
 import { SectionHeader } from './SectionHeader';
 import { JAVA_IMPLEMENTATION_TABS } from '../data/architectureData';
 
@@ -52,6 +52,30 @@ const JAVA_TYPES = new Set([
   'int',
   'double',
 ]);
+
+const SIMULATED_TERMINAL_OUTPUT: Record<string, string[]> = {
+  interface: [
+    '$ javac SpamService.java',
+    '[OK] Compiled remote interface SpamService (extends java.rmi.Remote)',
+    'Method signature exported: String classify(String message) throws RemoteException',
+  ],
+  server: [
+    '$ javac SpamClassifierServer.java && java SpamClassifierServer',
+    '[Hasnain-NB] Loaded training corpus from data/spam_corpus.csv (1,420 docs demo)',
+    '[Hasnain-RMI] SpamService bound and ready on port 1099',
+  ],
+  client: [
+    '$ java SpamClient localhost',
+    '[RMI] Connected to Registry at localhost:1099',
+    '[RMI] Resolved remote stub: SpamService',
+    'Classification Result: SPAM',
+  ],
+  model: [
+    '$ javac NaiveBayesModel.java && java NaiveBayesModel --self-test',
+    '[Hasnain-NB] Laplace alpha = 1.0 | Log-space enabled',
+    '[Test] "URGENT claim free $1000 reward" -> SPAM (logSpam > logHam)',
+  ],
+};
 
 function highlightJavaLine(line: string): React.ReactNode[] {
   const commentIndex = line.indexOf('//');
@@ -120,6 +144,7 @@ function highlightJavaLine(line: string): React.ReactNode[] {
 export const JavaImplementationSection: React.FC = () => {
   const [activeTabId, setActiveTabId] = useState(JAVA_IMPLEMENTATION_TABS[0].id);
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [showConsole, setShowConsole] = useState(false);
 
   const activeTab =
     JAVA_IMPLEMENTATION_TABS.find((t) => t.id === activeTabId) ??
@@ -136,6 +161,8 @@ export const JavaImplementationSection: React.FC = () => {
   };
 
   const lines = activeTab.code.split('\n');
+  const consoleLines =
+    SIMULATED_TERMINAL_OUTPUT[activeTab.id] ?? SIMULATED_TERMINAL_OUTPUT.interface;
 
   return (
     <section id="java" className="relative bg-[#F0F9FF] py-20 sm:py-24">
@@ -244,7 +271,7 @@ export const JavaImplementationSection: React.FC = () => {
             </div>
           </div>
 
-          {/* Right: Clean Dark Code Explorer inside Light Studio Section */}
+          {/* Right: Interactive Java Code Explorer */}
           <div className="flex flex-col overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-[0_20px_50px_-22px_rgba(15,23,42,0.16)] lg:col-span-8">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-[#F8FAFC] px-4 py-3">
               <div className="flex flex-wrap gap-1.5" role="tablist" aria-label="Java implementation files">
@@ -270,23 +297,35 @@ export const JavaImplementationSection: React.FC = () => {
                 })}
               </div>
 
-              <button
-                type="button"
-                onClick={() => handleCopy(activeTab.code, activeTab.id)}
-                className="btn-dark inline-flex min-h-[34px] cursor-pointer items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-semibold"
-              >
-                {copiedId === activeTab.id ? (
-                  <>
-                    <Check className="h-3.5 w-3.5 text-emerald-300" />
-                    <span>Copied</span>
-                  </>
-                ) : (
-                  <>
-                    <Copy className="h-3.5 w-3.5" />
-                    <span>Copy Code</span>
-                  </>
-                )}
-              </button>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setShowConsole((prev) => !prev)}
+                  aria-expanded={showConsole}
+                  className="pressable inline-flex min-h-[34px] cursor-pointer items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold text-slate-800 hover:bg-slate-100"
+                >
+                  <Play className="h-3.5 w-3.5 text-emerald-600" />
+                  <span>{showConsole ? 'Hide Console' : 'Simulate Run'}</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => handleCopy(activeTab.code, activeTab.id)}
+                  className="btn-dark inline-flex min-h-[34px] cursor-pointer items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-semibold"
+                >
+                  {copiedId === activeTab.id ? (
+                    <>
+                      <Check className="h-3.5 w-3.5 text-emerald-300" />
+                      <span>Copied</span>
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="h-3.5 w-3.5" />
+                      <span>Copy Code</span>
+                    </>
+                  )}
+                </button>
+              </div>
             </div>
 
             <div className="border-b border-slate-200 bg-white px-5 py-3.5">
@@ -308,6 +347,25 @@ export const JavaImplementationSection: React.FC = () => {
                 </tbody>
               </table>
             </div>
+
+            {showConsole && (
+              <div className="border-t border-slate-800 bg-[#020617] px-5 py-4 font-mono text-xs">
+                <div className="mb-2 flex items-center justify-between text-[11px] text-slate-400">
+                  <span>SIMULATED JVM CONSOLE (DEMO OUTPUT)</span>
+                  <span className="text-emerald-400">{activeTab.filename}</span>
+                </div>
+                <div className="space-y-1">
+                  {consoleLines.map((ln, idx) => (
+                    <div
+                      key={idx}
+                      className={idx === 0 ? 'text-sky-300' : 'text-emerald-300'}
+                    >
+                      {ln}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
         </div>
       </div>

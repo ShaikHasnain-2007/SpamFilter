@@ -12,10 +12,14 @@ import { JavaImplementationSection } from './components/JavaImplementationSectio
 import { TeamSection } from './components/TeamSection';
 import { Footer } from './components/Footer';
 import { INITIAL_DEMO_HISTORY } from './data/architectureData';
+import { DEMO_SAMPLE_MESSAGES } from './engine/naiveBayesDemo';
 import type { ClassificationResult, HistoryLogEntry } from './types/spam';
 
 export function App() {
   const [history, setHistory] = useState<HistoryLogEntry[]>(INITIAL_DEMO_HISTORY);
+  const [detectorMessage, setDetectorMessage] = useState<string>(
+    DEMO_SAMPLE_MESSAGES[0].text
+  );
 
   const handleNewClassification = (result: ClassificationResult) => {
     const snippet =
@@ -37,17 +41,30 @@ export function App() {
     setHistory((prev) => [entry, ...prev].slice(0, 12));
   };
 
+  const handleReplayInDetector = (text: string) => {
+    setDetectorMessage(text);
+    document.querySelector('#detector')?.scrollIntoView({ behavior: 'smooth' });
+  };
+
   return (
     <MotionConfig reducedMotion="user">
       <div className="min-h-screen bg-[#F8FAFC] text-[#0F172A]">
         <Navbar />
         <main>
           <HeroSection />
-          <SpamDetectorDashboard onNewClassification={handleNewClassification} />
+          <SpamDetectorDashboard
+            message={detectorMessage}
+            onMessageChange={setDetectorMessage}
+            onNewClassification={handleNewClassification}
+          />
           <ArchitectureSection />
-          <PipelineSection />
+          <PipelineSection syncedMessage={detectorMessage} />
           <AnalyticsSection />
-          <SystemMonitorSection history={history} />
+          <SystemMonitorSection
+            history={history}
+            onResetHistory={() => setHistory(INITIAL_DEMO_HISTORY)}
+            onReplaySnippet={handleReplayInDetector}
+          />
           <FailureModesSection />
           <JavaImplementationSection />
           <TeamSection />

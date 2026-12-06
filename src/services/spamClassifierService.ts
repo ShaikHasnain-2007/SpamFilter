@@ -1,4 +1,7 @@
-import { runDemoNaiveBayesClassification } from '../engine/naiveBayesDemo';
+import {
+  runDemoNaiveBayesClassification,
+  type ClassificationOptions,
+} from '../engine/naiveBayesDemo';
 import type {
   ClassificationResult,
   ProviderMode,
@@ -11,14 +14,19 @@ import type {
  */
 export class LocalDemoNaiveBayesProvider implements SpamClassifierProvider {
   public readonly id: ProviderMode = 'demo-local';
-  public readonly displayName = 'Frontend Illustrative Naive Bayes (Demo Mode)';
+  public readonly displayName = 'Hasnain-NB v2.0 (Browser Demo Mode)';
   public readonly isSimulated = true;
 
-  public async classify(message: string): Promise<ClassificationResult> {
-    // Brief simulated dispatch latency to reflect distributed pipeline timing
+  public async classify(
+    message: string,
+    options?: ClassificationOptions
+  ): Promise<ClassificationResult> {
     const simulatedNetworkJitterMs = 14 + (message.length % 9);
-    await new Promise((resolve) => setTimeout(resolve, 180));
-    return runDemoNaiveBayesClassification(message, simulatedNetworkJitterMs);
+    await new Promise((resolve) => setTimeout(resolve, 140));
+    return runDemoNaiveBayesClassification(message, {
+      ...options,
+      simulatedLatencyMs: simulatedNetworkJitterMs,
+    });
   }
 }
 
@@ -85,7 +93,7 @@ export class JavaRmiGatewayProvider implements SpamClassifierProvider {
       const reason =
         err instanceof Error ? err.message : 'Unable to reach Java RMI Gateway';
       throw new Error(
-        `Java RMI Gateway offline (${this.config.endpointUrl}): ${reason}. Switch back to Local Demo Mode or start your Java bridge service.`
+        `Java RMI Gateway offline (${this.config.endpointUrl}): ${reason}. Switch back to Hasnain-NB Demo Mode or start your Java bridge service.`
       );
     } finally {
       clearTimeout(timeoutId);

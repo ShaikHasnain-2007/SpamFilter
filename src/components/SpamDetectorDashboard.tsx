@@ -11,21 +11,32 @@ import {
   AlertCircle,
   CheckCircle2,
   FileText,
+  SlidersHorizontal,
+  PlusCircle,
+  RotateCcw,
+  Zap,
 } from 'lucide-react';
 import { SectionHeader } from './SectionHeader';
-import { DEMO_SAMPLE_MESSAGES, MODEL_METADATA } from '../engine/naiveBayesDemo';
+import {
+  DEMO_SAMPLE_MESSAGES,
+  MODEL_METADATA,
+  runDemoNaiveBayesClassification,
+} from '../engine/naiveBayesDemo';
 import { spamClassifierService } from '../services/spamClassifierService';
-import type { ClassificationResult, ProviderMode } from '../types/spam';
+import type {
+  ClassificationResult,
+  ProviderMode,
+  TokenContribution,
+} from '../types/spam';
 
 interface SpamDetectorDashboardProps {
+  message: string;
+  onMessageChange: (msg: string) => void;
   onNewClassification?: (result: ClassificationResult) => void;
 }
 
 const UI_EASE: [number, number, number, number] = [0.23, 1, 0.32, 1];
 
-/**
- * Clean minimalist semi-circular confidence arc gauge.
- */
 const ConfidenceArcGauge: React.FC<{
   percentage: number;
   isSpam: boolean;
@@ -74,8 +85,9 @@ const ConfidenceArcGauge: React.FC<{
 const HighlightedMessagePreview: React.FC<{
   message: string;
   keywords: string[];
+  focusedToken?: string | null;
   variant: 'spam' | 'ham';
-}> = ({ message, keywords, variant }) => {
+}> = ({ message, keywords, focusedToken, variant }) => {
   const keywordSet = useMemo(
     () => new Set(keywords.map((k) => k.toLowerCase())),
     [keywords]
@@ -88,7 +100,8 @@ const HighlightedMessagePreview: React.FC<{
       {parts.map((part, idx) => {
         const lower = part.toLowerCase();
         const isUrl = /^https?:\/\/|^www\./i.test(part);
-        const isMatch = keywordSet.has(lower) || (variant === 'spam' && isUrl);
+        const isFocused = focusedToken && lower === focusedToken.toLowerCase();
+        const isMatch = keywordSet.has(lower) || (variant === 'spam' && isUrl) || isFocused;
 
         if (!isMatch) {
           return <React.Fragment key={idx}>{part}</React.Fragment>;
@@ -98,7 +111,9 @@ const HighlightedMessagePreview: React.FC<{
           <mark
             key={idx}
             className={
-              variant === 'spam'
+              isFocused
+                ? 'mx-0.5 rounded-md bg-[#0F172A] px-1.5 py-0.5 font-bold text-white ring-2 ring-indigo-500'
+                : variant === 'spam'
                 ? 'mx-0.5 rounded-md bg-rose-200 px-1.5 py-0.5 font-bold text-rose-950'
                 : 'mx-0.5 rounded-md bg-emerald-200 px-1.5 py-0.5 font-bold text-emerald-950'
             }
@@ -112,17 +127,57 @@ const HighlightedMessagePreview: React.FC<{
 };
 
 export const SpamDetectorDashboard: React.FC<SpamDetectorDashboardProps> = ({
+  message,
+  onMessageChange,
   onNewClassification,
 }) => {
-  const [message, setMessage] = useState<string>(DEMO_SAMPLE_MESSAGES[0].text);
   const [providerMode, setProviderMode] = useState<ProviderMode>('demo-local');
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
-  const [result, setResult] = useState<ClassificationResult | null>(null);
+  const [hasAnalyzed, setHasAnalyzed] = useState(false);
+  const [gatewayResult, setGatewayResult] = useState<ClassificationResult | null>(null);
   const [resultTab, setResultTab] = useState<'evidence' | 'trace'>('evidence');
+
+  // Interactive model tuning controls
+  const [alpha, setAlpha] = useState<number>(1.0);
+  const [liveMode, setLiveMode] = useState<boolean>(false);
+  const [focusedTokenKey, setFocusedTokenKey] = useState<string | null>(null);
+  const [showTrainer, setShowTrainer] = useState<boolean>(false);
+  const [customPhrase, setCustomPhrase] = useState<string>('');
+  const [customSpamSamples, setCustomSpamSamples] = useState<string[]>([]);
+  const [customHamSamples, setCustomHamSamples] = useState<string[]>([]);
 
   const charCount = message.length;
   const wordCount = message.trim() ? message.trim().split(/\s+/).length : 0;
+
+  // Derived result for Demo Mode so alpha slider, custom training, and Live Auto-Classify
+  // update instantaneously without cascading effect state writes.
+  const result = useMemo<ClassificationResult | null>(() => {
+    if (providerMode === 'java-rmi-gateway') return gatewayResult;
+    const trimmed = message.trim();
+    if (!trimmed) return null;
+    if (!liveMode && !hasAnalyzed) return null;
+    return runDemoNaiveBayesClassification(trimmed, {
+      alpha,
+      extraSpamSamples: customSpamSamples,
+      extraHamSamples: customHamSamples,
+      simulatedLatencyMs: 12 + (trimmed.length % 7),
+    });
+  }, [
+    providerMode,
+    gatewayResult,
+    message,
+    liveMode,
+    hasAnalyzed,
+    alpha,
+    customSpamSamples,
+    customHamSamples,
+  ]);
+
+  const focusedToken = useMemo<TokenContribution | null>(() => {
+    if (!result || !focusedTokenKey) return null;
+    return result.tokenContributions.find((t) => t.token === focusedTokenKey) ?? null;
+  }, [result, focusedTokenKey]);
 
   const handleAnalyze = async () => {
     const trimmed = message.trim();
@@ -133,14 +188,21 @@ export const SpamDetectorDashboard: React.FC<SpamDetectorDashboardProps> = ({
 
     setErrorMsg(null);
     setIsAnalyzing(true);
+    setFocusedTokenKey(null);
     try {
-      const provider =
-        providerMode === 'demo-local'
-          ? spamClassifierService.demo
-          : spamClassifierService.rmiGateway;
-      const res = await provider.classify(trimmed);
-      setResult(res);
-      onNewClassification?.(res);
+      if (providerMode === 'demo-local') {
+        const res = await spamClassifierService.demo.classify(trimmed, {
+          alpha,
+          extraSpamSamples: customSpamSamples,
+          extraHamSamples: customHamSamples,
+        });
+        setHasAnalyzed(true);
+        onNewClassification?.(res);
+      } else {
+        const res = await spamClassifierService.rmiGateway.classify(trimmed);
+        setGatewayResult(res);
+        onNewClassification?.(res);
+      }
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : 'Classification failed.');
     } finally {
@@ -149,17 +211,41 @@ export const SpamDetectorDashboard: React.FC<SpamDetectorDashboardProps> = ({
   };
 
   const handleClear = () => {
-    setMessage('');
-    setResult(null);
+    onMessageChange('');
+    setHasAnalyzed(false);
+    setGatewayResult(null);
+    setFocusedTokenKey(null);
     setErrorMsg(null);
   };
 
   const handleSelectSample = (text: string) => {
-    setMessage(text);
+    onMessageChange(text);
     setErrorMsg(null);
+    setFocusedTokenKey(null);
+    if (providerMode === 'demo-local') {
+      setHasAnalyzed(true);
+      const res = runDemoNaiveBayesClassification(text, {
+        alpha,
+        extraSpamSamples: customSpamSamples,
+        extraHamSamples: customHamSamples,
+      });
+      onNewClassification?.(res);
+    }
+  };
+
+  const handleTeachModel = (label: 'SPAM' | 'HAM') => {
+    const clean = customPhrase.trim();
+    if (!clean) return;
+    if (label === 'SPAM') {
+      setCustomSpamSamples((prev) => [...prev, clean]);
+    } else {
+      setCustomHamSamples((prev) => [...prev, clean]);
+    }
+    setCustomPhrase('');
   };
 
   const isSpam = result?.label === 'SPAM';
+  const customCount = customSpamSamples.length + customHamSamples.length;
 
   return (
     <section id="detector" className="relative bg-[#EFF4FF] py-20 sm:py-24">
@@ -167,13 +253,12 @@ export const SpamDetectorDashboard: React.FC<SpamDetectorDashboardProps> = ({
         <SectionHeader
           eyebrow="Interactive Classifier"
           title="Live Spam Detector Console"
-          badge={`${MODEL_METADATA.modelName} · API-Ready`}
-          description="Test messages in real time with Shaik Hasnain's illustrative Multinomial Naive Bayes model. Inspect highlighted keywords, probability scores, and the 5-step preprocessing trace, or toggle the Java RMI gateway stub."
+          badge={`${MODEL_METADATA.modelName} · Interactive Workbench`}
+          description="Test messages, tune Laplace smoothing (α) live, teach the session model custom SPAM/HAM examples, click any token chip to inspect its conditional probabilities, or toggle Live Auto-Classify."
         />
 
-        {/* Minimalist White Workbench Container */}
         <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-[0_24px_60px_-24px_rgba(15,23,42,0.16)]">
-          {/* Top Mode Toolbar */}
+          {/* Top Mode & Live Controls Toolbar */}
           <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 bg-[#F8FAFC] px-6 py-4">
             <div className="flex items-center gap-3">
               <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-indigo-600 text-white">
@@ -187,52 +272,157 @@ export const SpamDetectorDashboard: React.FC<SpamDetectorDashboardProps> = ({
                   <span className="rounded-full bg-indigo-100 px-2.5 py-0.5 text-[11px] font-bold text-indigo-800">
                     Demo Classifier
                   </span>
+                  {customCount > 0 && (
+                    <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-bold text-emerald-800">
+                      +{customCount} Custom Samples
+                    </span>
+                  )}
                 </div>
                 <div className="text-xs text-slate-600">
                   {providerMode === 'demo-local'
-                    ? 'Illustrative in-browser model by Shaik Hasnain (not connected to live Java RMI)'
+                    ? 'In-browser model by Shaik Hasnain (not connected to live Java RMI)'
                     : `JavaRmiGatewayProvider → ${spamClassifierService.rmiGateway.getEndpointUrl()}`}
                 </div>
               </div>
             </div>
 
-            <div
-              role="group"
-              aria-label="Classifier provider mode"
-              className="flex items-center gap-1 rounded-xl border border-slate-200 bg-white p-1"
-            >
+            <div className="flex flex-wrap items-center gap-2.5">
+              {/* Live Auto-Classify Toggle */}
               <button
                 type="button"
-                onClick={() => {
-                  setProviderMode('demo-local');
-                  setErrorMsg(null);
-                }}
-                aria-pressed={providerMode === 'demo-local'}
-                className={`pressable min-h-[34px] cursor-pointer rounded-lg px-3.5 py-1.5 text-xs font-semibold ${
-                  providerMode === 'demo-local'
-                    ? 'bg-[#0F172A] text-white'
-                    : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                onClick={() => setLiveMode((prev) => !prev)}
+                aria-pressed={liveMode}
+                className={`pressable inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-bold ${
+                  liveMode
+                    ? 'border-emerald-300 bg-emerald-100 text-emerald-900'
+                    : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-100'
                 }`}
               >
-                Hasnain-NB Demo
+                <Zap className="h-3.5 w-3.5" />
+                <span>Live Auto-Classify: {liveMode ? 'ON' : 'OFF'}</span>
               </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setProviderMode('java-rmi-gateway');
-                  setErrorMsg(null);
-                }}
-                aria-pressed={providerMode === 'java-rmi-gateway'}
-                className={`pressable min-h-[34px] cursor-pointer rounded-lg px-3.5 py-1.5 text-xs font-semibold ${
-                  providerMode === 'java-rmi-gateway'
-                    ? 'bg-[#0F172A] text-white'
-                    : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
-                }`}
+
+              <div
+                role="group"
+                aria-label="Classifier provider mode"
+                className="flex items-center gap-1 rounded-xl border border-slate-200 bg-white p-1"
               >
-                Java RMI Stub
-              </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setProviderMode('demo-local');
+                    setErrorMsg(null);
+                  }}
+                  aria-pressed={providerMode === 'demo-local'}
+                  className={`pressable min-h-[34px] cursor-pointer rounded-lg px-3.5 py-1.5 text-xs font-semibold ${
+                    providerMode === 'demo-local'
+                      ? 'bg-[#0F172A] text-white'
+                      : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                  }`}
+                >
+                  Hasnain-NB Demo
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setProviderMode('java-rmi-gateway');
+                    setErrorMsg(null);
+                  }}
+                  aria-pressed={providerMode === 'java-rmi-gateway'}
+                  className={`pressable min-h-[34px] cursor-pointer rounded-lg px-3.5 py-1.5 text-xs font-semibold ${
+                    providerMode === 'java-rmi-gateway'
+                      ? 'bg-[#0F172A] text-white'
+                      : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                  }`}
+                >
+                  Java RMI Stub
+                </button>
+              </div>
             </div>
           </div>
+
+          {/* Interactive Laplace Alpha + Teach Model Strip */}
+          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 bg-white px-6 py-3">
+            <div className="flex flex-wrap items-center gap-4">
+              <label className="flex items-center gap-3 text-xs font-bold text-slate-700">
+                <SlidersHorizontal className="h-4 w-4 text-indigo-600" />
+                <span>Laplace α:</span>
+                <input
+                  type="range"
+                  min="0.1"
+                  max="5.0"
+                  step="0.1"
+                  value={alpha}
+                  onChange={(e) => setAlpha(parseFloat(e.target.value))}
+                  aria-label="Laplace smoothing alpha"
+                  className="h-1.5 w-28 cursor-pointer accent-[#0F172A]"
+                />
+                <span className="tabular rounded-lg bg-[#EEF2FF] px-2.5 py-1 font-mono text-xs font-bold text-indigo-800">
+                  {alpha.toFixed(1)}
+                </span>
+              </label>
+            </div>
+
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setShowTrainer((prev) => !prev)}
+                aria-expanded={showTrainer}
+                className="pressable inline-flex min-h-[34px] cursor-pointer items-center gap-1.5 rounded-xl border border-slate-200 bg-[#F8FAFC] px-3 py-1.5 text-xs font-semibold text-slate-800 hover:border-slate-300 hover:bg-slate-100"
+              >
+                <PlusCircle className="h-3.5 w-3.5 text-indigo-600" />
+                <span>{showTrainer ? 'Close Teach Model' : 'Teach Demo Model'}</span>
+              </button>
+
+              {customCount > 0 && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setCustomSpamSamples([]);
+                    setCustomHamSamples([]);
+                  }}
+                  className="pressable inline-flex min-h-[34px] cursor-pointer items-center gap-1 rounded-xl border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-semibold text-rose-800 hover:bg-rose-100"
+                >
+                  <RotateCcw className="h-3.5 w-3.5" />
+                  <span>Reset Training</span>
+                </button>
+              )}
+            </div>
+          </div>
+
+          {showTrainer && (
+            <div className="border-b border-slate-200 bg-[#EEF2FF]/70 px-6 py-4">
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+                <input
+                  type="text"
+                  value={customPhrase}
+                  onChange={(e) => setCustomPhrase(e.target.value)}
+                  placeholder="Enter a custom phrase to train the session demo model (e.g., 'urgent promo invoice link')..."
+                  className="flex-1 rounded-xl border border-indigo-200 bg-white px-4 py-2 text-xs text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none"
+                />
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => handleTeachModel('SPAM')}
+                    className="pressable cursor-pointer rounded-xl bg-[#E11D48] px-3.5 py-2 text-xs font-bold text-white hover:bg-rose-700"
+                  >
+                    + Train as SPAM
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleTeachModel('HAM')}
+                    className="pressable cursor-pointer rounded-xl bg-[#059669] px-3.5 py-2 text-xs font-bold text-white hover:bg-emerald-700"
+                  >
+                    + Train as HAM
+                  </button>
+                </div>
+              </div>
+              <p className="mt-2 text-[11px] text-slate-600">
+                Session-only demo training: updates Hasnain-NB v2.0 vocabulary counts in
+                your browser and immediately re-scores the current message.
+              </p>
+            </div>
+          )}
 
           {/* Dual-Pane Body */}
           <div className="grid divide-y divide-slate-200 lg:grid-cols-12 lg:divide-x lg:divide-y-0">
@@ -251,7 +441,6 @@ export const SpamDetectorDashboard: React.FC<SpamDetectorDashboardProps> = ({
                 </span>
               </div>
 
-              {/* Sample Presets */}
               <div className="mb-4 flex flex-wrap gap-2">
                 {DEMO_SAMPLE_MESSAGES.map((sample) => (
                   <button
@@ -272,7 +461,7 @@ export const SpamDetectorDashboard: React.FC<SpamDetectorDashboardProps> = ({
               <textarea
                 id="spam-message-input"
                 value={message}
-                onChange={(e) => setMessage(e.target.value)}
+                onChange={(e) => onMessageChange(e.target.value)}
                 placeholder="Paste your email or message here…"
                 rows={10}
                 className="w-full flex-1 resize-y rounded-2xl border border-slate-200 bg-[#F8FAFC] p-4 text-sm leading-relaxed text-slate-900 placeholder:text-slate-400 transition-colors duration-150 focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-500/15 focus:outline-none"
@@ -310,8 +499,8 @@ export const SpamDetectorDashboard: React.FC<SpamDetectorDashboardProps> = ({
                   </button>
                 </div>
 
-                <span className="text-xs font-medium text-slate-500">
-                  {MODEL_METADATA.smoothing}
+                <span className="tabular text-xs font-semibold text-slate-500">
+                  α = {alpha.toFixed(1)} · {liveMode ? 'Instant Live' : 'On Demand'}
                 </span>
               </div>
             </div>
@@ -336,8 +525,8 @@ export const SpamDetectorDashboard: React.FC<SpamDetectorDashboardProps> = ({
                     </h3>
                     <p className="mt-2 max-w-md text-sm leading-relaxed text-slate-600">
                       Click <span className="font-bold text-slate-900">Analyze Message</span>{' '}
-                      to normalize text, extract token features, compute Laplace-smoothed
-                      log-posteriors, and inspect token-level evidence.
+                      (or turn on <span className="font-bold text-emerald-700">Live Auto-Classify</span>)
+                      to normalize text, extract features, and inspect token probabilities.
                     </p>
                     <div className="mt-6 grid w-full max-w-sm grid-cols-2 gap-3 text-left text-xs">
                       <div className="rounded-xl bg-[#EEF2FF] p-3.5">
@@ -347,20 +536,19 @@ export const SpamDetectorDashboard: React.FC<SpamDetectorDashboardProps> = ({
                         </span>
                       </div>
                       <div className="rounded-xl bg-[#ECFDF5] p-3.5">
-                        <span className="block font-semibold text-emerald-700">Numeric Mode</span>
+                        <span className="block font-semibold text-emerald-700">Smoothing</span>
                         <span className="mt-0.5 block font-bold text-slate-900">
-                          Log-Space Safe
+                          Laplace α = {alpha.toFixed(1)}
                         </span>
                       </div>
                     </div>
                   </motion.div>
                 ) : (
                   <motion.div
-                    key={result.id}
-                    initial={{ opacity: 0, y: 6, scale: 0.99 }}
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                    exit={{ opacity: 0, y: -4 }}
-                    transition={{ duration: 0.22, ease: UI_EASE }}
+                    key={result.label + result.spamProbability}
+                    initial={{ opacity: 0.85, y: 4 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.18, ease: UI_EASE }}
                     className={`rounded-2xl border p-5 sm:p-6 ${
                       isSpam
                         ? 'border-rose-300 bg-[#FFF1F2]'
@@ -401,7 +589,7 @@ export const SpamDetectorDashboard: React.FC<SpamDetectorDashboardProps> = ({
                             {result.label}
                           </div>
                           <div className="tabular mt-0.5 text-xs font-medium text-slate-600">
-                            {result.nodeId} · {result.latencyMs} ms
+                            {result.nodeId} · {result.latencyMs} ms · α={result.trace.laplaceAlpha.toFixed(1)}
                           </div>
                         </div>
                       </div>
@@ -497,6 +685,7 @@ export const SpamDetectorDashboard: React.FC<SpamDetectorDashboardProps> = ({
                             keywords={
                               isSpam ? result.suspiciousKeywords : result.legitimateSignals
                             }
+                            focusedToken={focusedToken?.token}
                             variant={isSpam ? 'spam' : 'ham'}
                           />
                         </div>
@@ -520,23 +709,61 @@ export const SpamDetectorDashboard: React.FC<SpamDetectorDashboardProps> = ({
                           ))}
                         </div>
 
-                        <div className="flex flex-wrap gap-1.5 pt-1">
-                          {result.tokenContributions.slice(0, 6).map((tok) => (
-                            <span
-                              key={tok.token}
-                              className={`tabular rounded-lg px-2.5 py-1 text-xs font-semibold ${
-                                tok.impact === 'spam'
-                                  ? 'bg-rose-200/70 text-rose-950'
-                                  : tok.impact === 'ham'
-                                  ? 'bg-emerald-200/70 text-emerald-950'
-                                  : 'bg-white text-slate-700 ring-1 ring-slate-200'
-                              }`}
-                            >
-                              {tok.token.replace('__signal_', 'sig:')}{' '}
-                              {tok.logOdds >= 0 ? '+' : ''}
-                              {tok.logOdds.toFixed(2)}
-                            </span>
-                          ))}
+                        {/* Clickable Token Log-Odds Chips */}
+                        <div>
+                          <div className="mb-2 text-[11px] font-bold tracking-wide text-slate-600 uppercase">
+                            Click any token to inspect probability weights
+                          </div>
+                          <div className="flex flex-wrap gap-1.5">
+                            {result.tokenContributions.slice(0, 8).map((tok) => {
+                              const selected = focusedToken?.token === tok.token;
+                              return (
+                                <button
+                                  key={tok.token}
+                                  type="button"
+                                  onClick={() =>
+                                    setFocusedTokenKey(selected ? null : tok.token)
+                                  }
+                                  aria-pressed={selected}
+                                  className={`pressable tabular cursor-pointer rounded-lg px-2.5 py-1 text-xs font-semibold ${
+                                    selected
+                                      ? 'bg-[#0F172A] text-white ring-2 ring-indigo-500'
+                                      : tok.impact === 'spam'
+                                      ? 'bg-rose-200/75 text-rose-950 hover:bg-rose-200'
+                                      : tok.impact === 'ham'
+                                      ? 'bg-emerald-200/75 text-emerald-950 hover:bg-emerald-200'
+                                      : 'bg-white text-slate-700 ring-1 ring-slate-200 hover:bg-slate-100'
+                                  }`}
+                                >
+                                  {tok.token.replace('__signal_', 'sig:')}{' '}
+                                  {tok.logOdds >= 0 ? '+' : ''}
+                                  {tok.logOdds.toFixed(2)}
+                                </button>
+                              );
+                            })}
+                          </div>
+
+                          {focusedToken && (
+                            <div className="mt-3 rounded-xl bg-[#0F172A] p-3.5 text-xs text-white">
+                              <div className="flex flex-wrap items-center justify-between gap-2">
+                                <span className="font-mono font-bold text-sky-300">
+                                  Token: &quot;{focusedToken.token}&quot; (count: {focusedToken.count})
+                                </span>
+                                <span className="tabular font-mono font-bold">
+                                  Log-Odds: {focusedToken.logOdds >= 0 ? '+' : ''}
+                                  {focusedToken.logOdds.toFixed(3)}
+                                </span>
+                              </div>
+                              <div className="tabular mt-2 grid grid-cols-2 gap-2 font-mono text-[11px] text-slate-300">
+                                <span>
+                                  P(w|SPAM): {(focusedToken.spamProb * 100).toFixed(3)}%
+                                </span>
+                                <span>
+                                  P(w|HAM): {(focusedToken.hamProb * 100).toFixed(3)}%
+                                </span>
+                              </div>
+                            </div>
+                          )}
                         </div>
                       </div>
                     ) : (

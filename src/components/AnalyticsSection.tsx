@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   ResponsiveContainer,
   AreaChart,
@@ -30,10 +30,42 @@ import {
 } from '../data/architectureData';
 import type { AnalyticsMetrics } from '../types/spam';
 
+const KPI_FORMULAS: Record<string, { formula: string; note: string }> = {
+  accuracy: {
+    formula: '(TP + TN) / (TP + TN + FP + FN)',
+    note: 'Overall ratio of correctly classified SPAM and HAM messages.',
+  },
+  precision: {
+    formula: 'TP / (TP + FP)',
+    note: 'Share of messages flagged as SPAM that were actually unwanted spam (low false positives).',
+  },
+  recall: {
+    formula: 'TP / (TP + FN)',
+    note: 'Share of actual spam messages successfully caught by the filter.',
+  },
+  f1Score: {
+    formula: '2 · (Precision · Recall) / (Precision + Recall)',
+    note: 'Harmonic mean balancing false alarms against missed spam.',
+  },
+  latencyMs: {
+    formula: 'T_client_receive − T_rmi_dispatch',
+    note: 'End-to-end classification round-trip including JRMP marshaling.',
+  },
+  throughputRps: {
+    formula: 'Total Requests / Window Seconds',
+    note: 'Concurrent classification capacity across distributed RMI worker JVMs.',
+  },
+};
+
 export const AnalyticsSection: React.FC = () => {
   const [metrics, setMetrics] = useState<AnalyticsMetrics>(DEFAULT_DEMO_METRICS);
   const [isCustomData, setIsCustomData] = useState(false);
   const [showEditor, setShowEditor] = useState(false);
+  const [selectedKpi, setSelectedKpi] = useState<keyof AnalyticsMetrics>('accuracy');
+  const [clusterNodes, setClusterNodes] = useState<number>(3);
+  const [selectedRow, setSelectedRow] = useState<string>(
+    ARCHITECTURE_COMPARISON_ROWS[0].metric
+  );
 
   const metricCards = [
     {
@@ -86,6 +118,19 @@ export const AnalyticsSection: React.FC = () => {
     },
   ];
 
+  const scaledComparison = useMemo(() => {
+    const scaleFactor = clusterNodes / 3;
+    return DEMO_SCALING_COMPARISON.map((row) => ({
+      ...row,
+      distributedRps: Math.round(
+        Math.min(
+          Number(row.concurrency.split(' ')[0]),
+          row.distributedRps * scaleFactor
+        )
+      ),
+    }));
+  }, [clusterNodes]);
+
   const handleMetricChange = (field: keyof AnalyticsMetrics, val: string) => {
     const parsed = parseFloat(val);
     if (Number.isNaN(parsed)) return;
@@ -97,6 +142,8 @@ export const AnalyticsSection: React.FC = () => {
     setMetrics(DEFAULT_DEMO_METRICS);
     setIsCustomData(false);
   };
+
+  const activeFormula = KPI_FORMULAS[selectedKpi];
 
   return (
     <section id="analytics" className="relative bg-white py-20 sm:py-24">
@@ -110,7 +157,7 @@ export const AnalyticsSection: React.FC = () => {
                 ? 'User-Entered Benchmark Data'
                 : 'Illustrative Demo Data (Not Measured)'
             }
-            description="Evaluation metrics, latency profiles, and throughput curves comparing a single-JVM classifier against a horizontally distributed Java RMI cluster. Demo figures are illustrative and can be replaced with measured results."
+            description="Click any KPI tile to inspect its metric formula, adjust the simulated RMI cluster node count to explore scaling, or substitute your own measured benchmark results."
           />
 
           <div className="mb-10 flex items-center gap-2">
@@ -177,14 +224,20 @@ export const AnalyticsSection: React.FC = () => {
           </div>
         )}
 
-        {/* Colorful 6-Block Metric Cards */}
+        {/* Clickable Colorful 6-Block Metric Cards */}
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-6">
           {metricCards.map((card) => {
             const Icon = card.icon;
+            const active = selectedKpi === card.key;
             return (
-              <div
+              <button
                 key={card.key}
-                className={`studio-card-hover rounded-2xl border p-5 ${card.cardBg}`}
+                type="button"
+                onClick={() => setSelectedKpi(card.key)}
+                aria-pressed={active}
+                className={`pressable studio-card-hover cursor-pointer rounded-2xl border p-5 text-left ${
+                  card.cardBg
+                } ${active ? 'ring-2 ring-[#0F172A]' : ''}`}
               >
                 <div className="mb-3 flex items-center justify-between">
                   <Icon className={`h-4.5 w-4.5 ${card.textAccent}`} />
@@ -198,13 +251,26 @@ export const AnalyticsSection: React.FC = () => {
                 <div className="mt-1 text-xs font-semibold text-slate-700">
                   {card.label}
                 </div>
-              </div>
+              </button>
             );
           })}
         </div>
 
+        {/* Formula Inspector Banner */}
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-[#0F172A] px-5 py-3.5 text-xs text-white">
+          <div className="flex flex-wrap items-center gap-3">
+            <span className="rounded-full bg-indigo-500 px-2.5 py-0.5 text-[10px] font-bold uppercase">
+              {metricCards.find((c) => c.key === selectedKpi)?.label} Formula
+            </span>
+            <code className="font-mono font-semibold text-sky-300">
+              {activeFormula.formula}
+            </code>
+          </div>
+          <span className="text-slate-300">{activeFormula.note}</span>
+        </div>
+
         {/* Interactive Recharts Grid */}
-        <div className="mt-8 grid gap-6 lg:grid-cols-2">
+        <div className="mt-6 grid gap-6 lg:grid-cols-2">
           <div className="studio-card rounded-3xl p-6">
             <div className="mb-4 flex items-center justify-between gap-2">
               <div>
@@ -277,23 +343,36 @@ export const AnalyticsSection: React.FC = () => {
           </div>
 
           <div className="studio-card rounded-3xl p-6">
-            <div className="mb-4 flex items-center justify-between gap-2">
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h3 className="text-base font-bold text-slate-900">
                   Standalone vs. Distributed Throughput
                 </h3>
                 <p className="text-xs text-slate-500">
-                  Illustrative concurrency scaling across 3 RMI classifier nodes (req/s)
+                  Simulate scaling across {clusterNodes} RMI node{clusterNodes > 1 ? 's' : ''} (Demo)
                 </p>
               </div>
-              <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-[10px] font-bold text-amber-800 uppercase">
-                Demo Data
-              </span>
+              <div className="flex items-center gap-1 rounded-xl border border-slate-200 bg-[#F8FAFC] p-1">
+                {[1, 2, 3, 5].map((count) => (
+                  <button
+                    key={count}
+                    type="button"
+                    onClick={() => setClusterNodes(count)}
+                    className={`pressable cursor-pointer rounded-lg px-2.5 py-1 text-[11px] font-bold ${
+                      clusterNodes === count
+                        ? 'bg-[#0F172A] text-white'
+                        : 'text-slate-600 hover:bg-white'
+                    }`}
+                  >
+                    {count}N
+                  </button>
+                ))}
+              </div>
             </div>
 
             <div className="h-72 w-full">
               <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={DEMO_SCALING_COMPARISON}>
+                <BarChart data={scaledComparison}>
                   <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
                   <XAxis dataKey="concurrency" stroke="#64748B" fontSize={11} />
                   <YAxis stroke="#64748B" fontSize={11} />
@@ -316,7 +395,7 @@ export const AnalyticsSection: React.FC = () => {
                   />
                   <Bar
                     dataKey="distributedRps"
-                    name="Distributed RMI Cluster (req/s)"
+                    name={`Distributed RMI (${clusterNodes} Nodes)`}
                     fill="#2563EB"
                     radius={[6, 6, 0, 0]}
                   />
@@ -326,14 +405,14 @@ export const AnalyticsSection: React.FC = () => {
           </div>
         </div>
 
-        {/* Comparison Table */}
+        {/* Interactive Comparison Table */}
         <div className="studio-card mt-8 overflow-hidden rounded-3xl">
           <div className="border-b border-slate-200 bg-[#F8FAFC] px-6 py-4">
             <h3 className="text-base font-bold text-slate-900">
               Standalone Classifier vs. Distributed RMI Classifier
             </h3>
             <p className="text-xs text-slate-600">
-              Architectural trade-offs between single-JVM inference and remote RMI services
+              Click any dimension row to highlight architectural trade-offs
             </p>
           </div>
           <div className="overflow-x-auto">
@@ -347,16 +426,25 @@ export const AnalyticsSection: React.FC = () => {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-200 text-xs">
-                {ARCHITECTURE_COMPARISON_ROWS.map((row) => (
-                  <tr key={row.metric} className="hover:bg-slate-50">
-                    <td className="px-6 py-4 font-bold text-slate-900">{row.metric}</td>
-                    <td className="px-6 py-4 text-slate-700">{row.standalone}</td>
-                    <td className="px-6 py-4 font-semibold text-indigo-700">
-                      {row.distributed}
-                    </td>
-                    <td className="px-6 py-4 text-slate-600">{row.note}</td>
-                  </tr>
-                ))}
+                {ARCHITECTURE_COMPARISON_ROWS.map((row) => {
+                  const isRowSelected = selectedRow === row.metric;
+                  return (
+                    <tr
+                      key={row.metric}
+                      onClick={() => setSelectedRow(row.metric)}
+                      className={`cursor-pointer transition-colors ${
+                        isRowSelected ? 'bg-[#EEF2FF]/75' : 'hover:bg-slate-50'
+                      }`}
+                    >
+                      <td className="px-6 py-4 font-bold text-slate-900">{row.metric}</td>
+                      <td className="px-6 py-4 text-slate-700">{row.standalone}</td>
+                      <td className="px-6 py-4 font-semibold text-indigo-700">
+                        {row.distributed}
+                      </td>
+                      <td className="px-6 py-4 text-slate-600">{row.note}</td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>

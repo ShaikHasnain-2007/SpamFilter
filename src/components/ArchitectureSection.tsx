@@ -11,6 +11,7 @@ import {
   Play,
   Info,
   FileCode2,
+  Terminal,
 } from 'lucide-react';
 import { SectionHeader } from './SectionHeader';
 import {
@@ -29,6 +30,7 @@ const NODE_ICONS: Record<string, React.ComponentType<{ className?: string }>> = 
 
 const COMPONENT_CARDS = [
   {
+    nodeId: 'client',
     num: '01',
     title: 'Client Application',
     role: 'Stub Invocation',
@@ -38,6 +40,7 @@ const COMPONENT_CARDS = [
       'Constructs message payloads, validates constraints, and executes classify(message) on the remote proxy reference.',
   },
   {
+    nodeId: 'registry',
     num: '02',
     title: 'Java RMI Registry',
     role: 'Service Discovery',
@@ -47,6 +50,7 @@ const COMPONENT_CARDS = [
       'Runs on port 1099 (default) to map symbolic names like "SpamService" to active remote classifier stubs.',
   },
   {
+    nodeId: 'remote-services',
     num: '03',
     title: 'Remote Interface (SpamService)',
     role: 'Distributed Contract',
@@ -56,6 +60,7 @@ const COMPONENT_CARDS = [
       'Extends java.rmi.Remote and declares RemoteException-aware method signatures shared by client and server JVMs.',
   },
   {
+    nodeId: 'remote-services',
     num: '04',
     title: 'Classifier Server Instances',
     role: 'Modular Workers',
@@ -65,6 +70,7 @@ const COMPONENT_CARDS = [
       'Stateless remote server JVMs exporting UnicastRemoteObject stubs to handle concurrent classification traffic.',
   },
   {
+    nodeId: 'naive-bayes',
     num: '05',
     title: 'Naive Bayes Model',
     role: 'Hasnain-NB Scoring',
@@ -74,6 +80,7 @@ const COMPONENT_CARDS = [
       'Computes Laplace-smoothed word likelihoods in log space to score incoming token distributions.',
   },
   {
+    nodeId: 'aggregation',
     num: '06',
     title: 'Result Aggregation',
     role: 'Verdict Synthesis',
@@ -84,11 +91,21 @@ const COMPONENT_CARDS = [
   },
 ];
 
+const TRACE_MESSAGES = [
+  '[01 Client] Validated payload -> LocateRegistry.getRegistry("localhost", 1099)',
+  '[02 Registry] Resolved stub reference for binding "SpamService"',
+  '[03 Remote Stub] Marshaled String payload over JRMP/TCP -> hasnain-rmi-02',
+  '[04 Hasnain-NB] Scored tokens in log space (α = 1.0 Laplace)',
+  '[05 Aggregator] Normalized posteriors via log-sum-exp consensus',
+  '[06 Verdict] Returned SPAM / HAM verdict to caller JVM (17 ms demo)',
+];
+
 export const ArchitectureSection: React.FC = () => {
   const [selectedNode, setSelectedNode] = useState<ArchitectureNodeSpec>(
     ARCHITECTURE_FLOW_NODES[0]
   );
   const [simulatingStep, setSimulatingStep] = useState<number | null>(null);
+  const [packetLogs, setPacketLogs] = useState<string[]>([TRACE_MESSAGES[0]]);
   const timerRef = useRef<number | null>(null);
   const reduceMotion = useReducedMotion();
 
@@ -100,11 +117,17 @@ export const ArchitectureSection: React.FC = () => {
     };
   }, []);
 
+  const handleSelectNode = (node: ArchitectureNodeSpec, index: number) => {
+    setSelectedNode(node);
+    setPacketLogs(TRACE_MESSAGES.slice(0, index + 1));
+  };
+
   const handleSimulateFlow = () => {
     if (simulatingStep !== null) return;
     let current = 0;
     setSimulatingStep(0);
     setSelectedNode(ARCHITECTURE_FLOW_NODES[0]);
+    setPacketLogs([TRACE_MESSAGES[0]]);
 
     timerRef.current = window.setInterval(() => {
       current += 1;
@@ -118,7 +141,8 @@ export const ArchitectureSection: React.FC = () => {
       }
       setSimulatingStep(current);
       setSelectedNode(ARCHITECTURE_FLOW_NODES[current]);
-    }, 550);
+      setPacketLogs(TRACE_MESSAGES.slice(0, current + 1));
+    }, 520);
   };
 
   return (
@@ -128,7 +152,7 @@ export const ArchitectureSection: React.FC = () => {
           eyebrow="Distributed Topology"
           title="Java RMI System Architecture"
           badge="Conceptual Architecture"
-          description="Modular remote classification powered by Java Remote Method Invocation. Click any stage in the flow or simulate packet transmission to inspect how requests travel from client to verdict."
+          description="Modular remote classification powered by Java Remote Method Invocation. Click any stage in the diagram or any of the 6 component cards below to inspect its role and live JRMP call trace."
         />
 
         <div className="overflow-hidden rounded-3xl border border-slate-200 bg-[#F8FAFC] shadow-[0_20px_50px_-24px_rgba(15,23,42,0.12)]">
@@ -168,7 +192,7 @@ export const ArchitectureSection: React.FC = () => {
                     <React.Fragment key={node.id}>
                       <button
                         type="button"
-                        onClick={() => setSelectedNode(node)}
+                        onClick={() => handleSelectNode(node, index)}
                         aria-pressed={isSelected}
                         className={`pressable group relative flex w-full cursor-pointer items-center justify-between rounded-2xl border px-4 py-3 text-left ${
                           isSelected || isPulsing
@@ -245,8 +269,8 @@ export const ArchitectureSection: React.FC = () => {
               </div>
             </div>
 
-            {/* Right: Node Inspector & Scope Boundary */}
-            <div className="flex flex-col justify-between gap-6 p-6 lg:col-span-6">
+            {/* Right: Node Inspector + Live JRMP Log + Scope Boundary */}
+            <div className="flex flex-col justify-between gap-5 p-6 lg:col-span-6">
               <motion.div
                 key={selectedNode.id}
                 initial={{ opacity: 0, y: 6 }}
@@ -272,7 +296,7 @@ export const ArchitectureSection: React.FC = () => {
                   {selectedNode.description}
                 </p>
 
-                <div className="mt-6 space-y-2.5">
+                <div className="mt-5 space-y-2.5">
                   <div className="text-xs font-bold tracking-wide text-slate-800 uppercase">
                     Technical Responsibilities
                   </div>
@@ -288,19 +312,37 @@ export const ArchitectureSection: React.FC = () => {
                 </div>
               </motion.div>
 
-              <div className="rounded-2xl border border-amber-300 bg-[#FFFBEB] p-5">
+              {/* Live JRMP Packet Console */}
+              <div className="rounded-2xl bg-[#0F172A] p-4 font-mono text-[11px] text-slate-200">
+                <div className="mb-2 flex items-center gap-2 font-sans text-xs font-bold text-sky-300 uppercase">
+                  <Terminal className="h-3.5 w-3.5" />
+                  <span>Conceptual JRMP Trace Log</span>
+                </div>
+                <div className="space-y-1">
+                  {packetLogs.map((log, i) => (
+                    <div
+                      key={i}
+                      className={
+                        i === packetLogs.length - 1 ? 'text-emerald-300' : 'text-slate-400'
+                      }
+                    >
+                      {log}
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="rounded-2xl border border-amber-300 bg-[#FFFBEB] p-4">
                 <div className="flex items-start gap-3">
                   <Info className="mt-0.5 h-5 w-5 shrink-0 text-amber-700" />
                   <div>
                     <h4 className="text-sm font-bold text-amber-950">
                       Architectural Scope: Transport vs. Model Lifecycle
                     </h4>
-                    <p className="mt-1.5 text-xs leading-relaxed text-amber-900">
+                    <p className="mt-1 text-xs leading-relaxed text-amber-900">
                       <strong>Java RMI enables remote method calls</strong> between distributed
-                      JVMs (marshaling arguments, looking up stubs, and returning predictions),
-                      while <strong>model training and distribution require separate implementation</strong>{' '}
-                      — such as offline corpus training, serialized vocabulary artifacts, or a
-                      dedicated parameter sync service across classifier nodes.
+                      JVMs, while <strong>model training and distribution require separate implementation</strong>{' '}
+                      across classifier nodes.
                     </p>
                   </div>
                 </div>
@@ -309,27 +351,39 @@ export const ArchitectureSection: React.FC = () => {
           </div>
         </div>
 
-        {/* Colorful 6-Block Component Grid */}
+        {/* Clickable Colorful 6-Block Component Grid */}
         <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {COMPONENT_CARDS.map((comp) => (
-            <div
-              key={comp.num}
-              className={`studio-card-hover rounded-2xl border p-5 ${comp.bg}`}
-            >
-              <div className="mb-3 flex items-center justify-between">
-                <span className="tabular text-xs font-extrabold text-slate-800">
-                  COMPONENT {comp.num}
-                </span>
-                <span className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold ${comp.tag}`}>
-                  {comp.role}
-                </span>
-              </div>
-              <h3 className="text-base font-bold text-slate-900">{comp.title}</h3>
-              <p className="mt-2 text-xs leading-relaxed text-slate-700">
-                {comp.detail}
-              </p>
-            </div>
-          ))}
+          {COMPONENT_CARDS.map((comp) => {
+            const isSelected = selectedNode.id === comp.nodeId;
+            return (
+              <button
+                key={comp.num}
+                type="button"
+                onClick={() => {
+                  const idx = ARCHITECTURE_FLOW_NODES.findIndex(
+                    (n) => n.id === comp.nodeId
+                  );
+                  if (idx >= 0) handleSelectNode(ARCHITECTURE_FLOW_NODES[idx], idx);
+                }}
+                className={`pressable studio-card-hover cursor-pointer rounded-2xl border p-5 text-left ${
+                  comp.bg
+                } ${isSelected ? 'ring-2 ring-[#0F172A]' : ''}`}
+              >
+                <div className="mb-3 flex items-center justify-between">
+                  <span className="tabular text-xs font-extrabold text-slate-800">
+                    COMPONENT {comp.num}
+                  </span>
+                  <span className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold ${comp.tag}`}>
+                    {comp.role}
+                  </span>
+                </div>
+                <h3 className="text-base font-bold text-slate-900">{comp.title}</h3>
+                <p className="mt-2 text-xs leading-relaxed text-slate-700">
+                  {comp.detail}
+                </p>
+              </button>
+            );
+          })}
         </div>
       </div>
     </section>

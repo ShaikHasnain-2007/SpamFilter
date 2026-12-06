@@ -7,15 +7,11 @@ import type {
 /**
  * Hasnain-NB v2.0 — Illustrative Multinomial Naive Bayes text classifier
  * authored by Shaik Hasnain for the Decentralized Spam Filter Engine.
- *
- * Note: This runs locally in the browser as a transparent, real-time demo model
- * with log-space posterior inference, Laplace smoothing (alpha = 1.0), and
- * token-level log-odds attribution.
  */
 export const MODEL_METADATA = {
   modelName: 'Hasnain-NB v2.0',
   author: 'Shaik Hasnain',
-  smoothing: 'Laplace Add-One (α = 1.0)',
+  smoothing: 'Laplace Add-Alpha (configurable)',
   numericMode: 'Log-Space + Log-Sum-Exp',
 };
 
@@ -98,7 +94,6 @@ export const DEMO_SAMPLE_MESSAGES = [
 ];
 
 interface TrainedModel {
-  alpha: number;
   vocab: Set<string>;
   spamCounts: Map<string, number>;
   hamCounts: Map<string, number>;
@@ -108,9 +103,13 @@ interface TrainedModel {
   logPriorHam: number;
 }
 
-/**
- * Step 1 & 2: Normalize raw text and extract structural signals + tokens.
- */
+export interface ClassificationOptions {
+  alpha?: number;
+  extraSpamSamples?: string[];
+  extraHamSamples?: string[];
+  simulatedLatencyMs?: number;
+}
+
 export function normalizeAndTokenize(raw: string): {
   normalizedText: string;
   allTokens: string[];
@@ -160,15 +159,20 @@ export function normalizeAndTokenize(raw: string): {
   };
 }
 
-function buildTrainedDemoModel(): TrainedModel {
-  const alpha = 1.0;
+function buildTrainedDemoModel(
+  extraSpamSamples: string[] = [],
+  extraHamSamples: string[] = []
+): TrainedModel {
   const vocab = new Set<string>();
   const spamCounts = new Map<string, number>();
   const hamCounts = new Map<string, number>();
   let totalSpamTokens = 0;
   let totalHamTokens = 0;
 
-  for (const sample of SPAM_TRAINING_SAMPLES) {
+  const spamCorpus = [...SPAM_TRAINING_SAMPLES, ...extraSpamSamples];
+  const hamCorpus = [...HAM_TRAINING_SAMPLES, ...extraHamSamples];
+
+  for (const sample of spamCorpus) {
     const { extractedFeatures } = normalizeAndTokenize(sample);
     for (const token of extractedFeatures) {
       vocab.add(token);
@@ -177,7 +181,7 @@ function buildTrainedDemoModel(): TrainedModel {
     }
   }
 
-  for (const sample of HAM_TRAINING_SAMPLES) {
+  for (const sample of hamCorpus) {
     const { extractedFeatures } = normalizeAndTokenize(sample);
     for (const token of extractedFeatures) {
       vocab.add(token);
@@ -186,12 +190,11 @@ function buildTrainedDemoModel(): TrainedModel {
     }
   }
 
-  const totalDocs = SPAM_TRAINING_SAMPLES.length + HAM_TRAINING_SAMPLES.length;
-  const logPriorSpam = Math.log(SPAM_TRAINING_SAMPLES.length / totalDocs);
-  const logPriorHam = Math.log(HAM_TRAINING_SAMPLES.length / totalDocs);
+  const totalDocs = spamCorpus.length + hamCorpus.length;
+  const logPriorSpam = Math.log(spamCorpus.length / totalDocs);
+  const logPriorHam = Math.log(hamCorpus.length / totalDocs);
 
   return {
-    alpha,
     vocab,
     spamCounts,
     hamCounts,
@@ -202,7 +205,7 @@ function buildTrainedDemoModel(): TrainedModel {
   };
 }
 
-const DEMO_MODEL = buildTrainedDemoModel();
+const BASE_DEMO_MODEL = buildTrainedDemoModel();
 
 const DEMO_NODES = ['hasnain-rmi-01', 'hasnain-rmi-02', 'hasnain-rmi-03'];
 
@@ -216,14 +219,27 @@ const SIGNAL_HUMAN_LABELS: Record<string, string> = {
 
 export function runDemoNaiveBayesClassification(
   message: string,
-  simulatedLatencyMs?: number
+  optionsOrLatency?: number | ClassificationOptions
 ): ClassificationResult {
+  const opts: ClassificationOptions =
+    typeof optionsOrLatency === 'number'
+      ? { simulatedLatencyMs: optionsOrLatency }
+      : optionsOrLatency ?? {};
+
+  const alpha = Math.max(0.1, Math.min(5.0, opts.alpha ?? 1.0));
+  const hasCustomCorpus =
+    (opts.extraSpamSamples?.length ?? 0) > 0 ||
+    (opts.extraHamSamples?.length ?? 0) > 0;
+
+  const model = hasCustomCorpus
+    ? buildTrainedDemoModel(opts.extraSpamSamples, opts.extraHamSamples)
+    : BASE_DEMO_MODEL;
+
   const start = performance.now();
   const { normalizedText, allTokens, extractedFeatures, structuralSignals } =
     normalizeAndTokenize(message);
 
   const {
-    alpha,
     vocab,
     spamCounts,
     hamCounts,
@@ -231,7 +247,7 @@ export function runDemoNaiveBayesClassification(
     totalHamTokens,
     logPriorSpam,
     logPriorHam,
-  } = DEMO_MODEL;
+  } = model;
 
   const vocabSize = vocab.size;
   const spamDenom = totalSpamTokens + alpha * vocabSize;
@@ -343,7 +359,7 @@ export function runDemoNaiveBayesClassification(
   );
 
   const computeMs = Math.max(1, Math.round(performance.now() - start));
-  const latencyMs = simulatedLatencyMs ?? computeMs + 11;
+  const latencyMs = opts.simulatedLatencyMs ?? computeMs + 11;
   const nodeIndex = Math.abs(message.length + allTokens.length) % DEMO_NODES.length;
 
   const trace: PipelineTrace = {

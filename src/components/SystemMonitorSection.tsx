@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   ResponsiveContainer,
   AreaChart,
@@ -15,37 +15,50 @@ import {
   Clock,
   CheckCircle2,
   Database,
+  RotateCcw,
+  ArrowUpRight,
 } from 'lucide-react';
 import { SectionHeader } from './SectionHeader';
 import type { HistoryLogEntry } from '../types/spam';
 
 interface SystemMonitorSectionProps {
   history: HistoryLogEntry[];
+  onResetHistory?: () => void;
+  onReplaySnippet?: (text: string) => void;
 }
 
-const DEMO_CLUSTER_NODES = [
+interface ClusterNodeState {
+  id: string;
+  host: string;
+  status: 'Online' | 'Standby';
+  cpuLoad: string;
+  avgLatency: number;
+  modelVersion: string;
+}
+
+const INITIAL_NODES: ClusterNodeState[] = [
   {
     id: 'hasnain-rmi-01',
     host: '10.0.4.11:1099',
-    status: 'Online (Demo)',
+    status: 'Online',
     cpuLoad: '24%',
-    avgLatency: '16 ms',
+    avgLatency: 16,
     modelVersion: 'hasnain-nb-v2.0',
   },
   {
     id: 'hasnain-rmi-02',
     host: '10.0.4.12:1099',
-    status: 'Online (Demo)',
+    status: 'Online',
     cpuLoad: '31%',
-    avgLatency: '18 ms',
+    avgLatency: 18,
     modelVersion: 'hasnain-nb-v2.0',
   },
   {
     id: 'hasnain-rmi-03',
     host: '10.0.4.13:1099',
-    status: 'Standby (Demo)',
+    status: 'Standby',
     cpuLoad: '14%',
-    avgLatency: '19 ms',
+    avgLatency: 19,
     modelVersion: 'hasnain-nb-v2.0',
   },
 ];
@@ -61,12 +74,38 @@ const DEMO_TRAFFIC_TIMELINE = [
 
 export const SystemMonitorSection: React.FC<SystemMonitorSectionProps> = ({
   history,
+  onResetHistory,
+  onReplaySnippet,
 }) => {
+  const [nodes, setNodes] = useState<ClusterNodeState[]>(INITIAL_NODES);
+  const [historyFilter, setHistoryFilter] = useState<'ALL' | 'SPAM' | 'HAM'>('ALL');
+
+  const onlineCount = nodes.filter((n) => n.status === 'Online').length;
+
   const avgLatency = useMemo(() => {
     if (history.length === 0) return 17;
     const sum = history.reduce((acc, item) => acc + item.latencyMs, 0);
     return Math.round(sum / history.length);
   }, [history]);
+
+  const filteredHistory = useMemo(() => {
+    if (historyFilter === 'ALL') return history;
+    return history.filter((item) => item.label === historyFilter);
+  }, [history, historyFilter]);
+
+  const toggleNodeStatus = (id: string) => {
+    setNodes((prev) =>
+      prev.map((node) =>
+        node.id === id
+          ? {
+              ...node,
+              status: node.status === 'Online' ? 'Standby' : 'Online',
+              cpuLoad: node.status === 'Online' ? '8%' : '26%',
+            }
+          : node
+      )
+    );
+  };
 
   return (
     <section id="monitor" className="relative bg-[#FFFBEB]/70 py-20 sm:py-24">
@@ -75,10 +114,10 @@ export const SystemMonitorSection: React.FC<SystemMonitorSectionProps> = ({
           eyebrow="Operational Telemetry"
           title="Distributed System Monitor"
           badge="Demo Values · Live Detector Synced"
-          description="Simulated cluster telemetry illustrating client connectivity, RMI Registry health, modular classifier nodes, and classification audit history. Messages analyzed in the Live Detector above appear directly in the history feed."
+          description="Click classifier nodes to toggle Online/Standby failover states, filter classification audit logs, or click any log entry to replay it inside the Live Spam Detector."
         />
 
-        {/* Colorful 4-Block Status Strip */}
+        {/* 4-Block Status Strip */}
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <div className="studio-card rounded-2xl p-5">
             <div className="flex items-center justify-between text-xs font-semibold text-slate-600">
@@ -110,13 +149,17 @@ export const SystemMonitorSection: React.FC<SystemMonitorSectionProps> = ({
 
           <div className="studio-card rounded-2xl p-5">
             <div className="flex items-center justify-between text-xs font-semibold text-slate-600">
-              <span>Active Classifier Nodes</span>
+              <span>Online Classifier Nodes</span>
               <Server className="h-4 w-4 text-sky-600" />
             </div>
             <div className="tabular mt-2 text-2xl font-extrabold text-sky-700">
-              3 / 3 Nodes
+              {onlineCount} / {nodes.length} Online
             </div>
-            <div className="mt-1 text-xs text-slate-500">Simulated node pool</div>
+            <div className="mt-1 text-xs text-slate-500">
+              {onlineCount === 0
+                ? 'Fallback alert: no active demo nodes'
+                : 'Click nodes below to toggle'}
+            </div>
           </div>
 
           <div className="studio-card rounded-2xl p-5">
@@ -182,65 +225,110 @@ export const SystemMonitorSection: React.FC<SystemMonitorSectionProps> = ({
               </div>
             </div>
 
-            {/* Classifier Server Nodes */}
+            {/* Interactive Classifier Server Nodes */}
             <div className="studio-card rounded-3xl p-6">
               <div className="mb-4 flex items-center justify-between">
-                <h3 className="text-base font-bold text-slate-900">
-                  Classifier Server Nodes (Demo Visualization)
-                </h3>
+                <div>
+                  <h3 className="text-base font-bold text-slate-900">
+                    Classifier Server Nodes (Interactive Demo)
+                  </h3>
+                  <p className="text-xs text-slate-500">
+                    Click any node to simulate Online / Standby failover
+                  </p>
+                </div>
                 <span className="text-xs font-semibold text-slate-500">JRMP / TCP</span>
               </div>
               <div className="space-y-3">
-                {DEMO_CLUSTER_NODES.map((node) => (
-                  <div
-                    key={node.id}
-                    className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-[#F8FAFC] px-4 py-3"
-                  >
-                    <div className="flex items-center gap-3">
-                      <CheckCircle2 className="h-4.5 w-4.5 text-emerald-600" />
-                      <div>
-                        <div className="text-xs font-bold text-slate-900">
-                          {node.id}
-                        </div>
-                        <div className="tabular text-[11px] text-slate-500">
-                          {node.host} · {node.modelVersion}
+                {nodes.map((node) => {
+                  const isOnline = node.status === 'Online';
+                  return (
+                    <button
+                      key={node.id}
+                      type="button"
+                      onClick={() => toggleNodeStatus(node.id)}
+                      className="pressable flex w-full cursor-pointer flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-[#F8FAFC] px-4 py-3 text-left hover:border-slate-300 hover:bg-white"
+                    >
+                      <div className="flex items-center gap-3">
+                        <CheckCircle2
+                          className={`h-4.5 w-4.5 ${
+                            isOnline ? 'text-emerald-600' : 'text-amber-500'
+                          }`}
+                        />
+                        <div>
+                          <div className="text-xs font-bold text-slate-900">
+                            {node.id}
+                          </div>
+                          <div className="tabular text-[11px] text-slate-500">
+                            {node.host} · {node.modelVersion}
+                          </div>
                         </div>
                       </div>
-                    </div>
-                    <div className="tabular flex items-center gap-3 text-xs font-semibold">
-                      <span className="text-slate-600">CPU: {node.cpuLoad}</span>
-                      <span className="text-indigo-700">{node.avgLatency}</span>
-                      <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-bold text-emerald-800">
-                        {node.status}
-                      </span>
-                    </div>
-                  </div>
-                ))}
+                      <div className="tabular flex items-center gap-3 text-xs font-semibold">
+                        <span className="text-slate-600">CPU: {node.cpuLoad}</span>
+                        <span className="text-indigo-700">{node.avgLatency} ms</span>
+                        <span
+                          className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
+                            isOnline
+                              ? 'bg-emerald-100 text-emerald-800'
+                              : 'bg-amber-100 text-amber-800'
+                          }`}
+                        >
+                          {node.status} (Demo)
+                        </span>
+                      </div>
+                    </button>
+                  );
+                })}
               </div>
             </div>
           </div>
 
-          {/* Classification History Log */}
+          {/* Interactive Classification History Log */}
           <div className="studio-card flex flex-col rounded-3xl p-6 lg:col-span-6">
-            <div className="mb-4 flex items-center justify-between border-b border-slate-200 pb-3">
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3">
               <div>
                 <h3 className="text-base font-bold text-slate-900">
                   Classification History
                 </h3>
                 <p className="text-xs text-slate-500">
-                  Includes demo seed logs plus your live interactive analyses
+                  Click any entry to replay it in the Live Spam Detector
                 </p>
               </div>
-              <span className="tabular rounded-full bg-[#0F172A] px-3 py-1 text-[11px] font-bold text-white">
-                {history.length} ENTRIES
-              </span>
+              <div className="flex items-center gap-1.5">
+                {(['ALL', 'SPAM', 'HAM'] as const).map((filter) => (
+                  <button
+                    key={filter}
+                    type="button"
+                    onClick={() => setHistoryFilter(filter)}
+                    className={`pressable cursor-pointer rounded-lg px-2.5 py-1 text-[11px] font-bold ${
+                      historyFilter === filter
+                        ? 'bg-[#0F172A] text-white'
+                        : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                    }`}
+                  >
+                    {filter}
+                  </button>
+                ))}
+                {onResetHistory && (
+                  <button
+                    type="button"
+                    onClick={onResetHistory}
+                    title="Reset demo logs"
+                    className="pressable cursor-pointer rounded-lg border border-slate-200 bg-white p-1.5 text-slate-600 hover:bg-slate-100"
+                  >
+                    <RotateCcw className="h-3.5 w-3.5" />
+                  </button>
+                )}
+              </div>
             </div>
 
             <div className="max-h-[470px] flex-1 space-y-2.5 overflow-y-auto pr-1">
-              {history.map((item) => (
-                <div
+              {filteredHistory.map((item) => (
+                <button
                   key={item.id}
-                  className="rounded-2xl border border-slate-200 bg-[#F8FAFC] p-3.5 transition-colors duration-150 hover:border-slate-300 hover:bg-white"
+                  type="button"
+                  onClick={() => onReplaySnippet?.(item.snippet.replace(/…$/, ''))}
+                  className="pressable group w-full cursor-pointer rounded-2xl border border-slate-200 bg-[#F8FAFC] p-3.5 text-left hover:border-indigo-300 hover:bg-white"
                 >
                   <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
@@ -262,10 +350,11 @@ export const SystemMonitorSection: React.FC<SystemMonitorSectionProps> = ({
                       <span>{item.latencyMs} ms</span>
                       <span>·</span>
                       <span>{item.timestamp}</span>
+                      <ArrowUpRight className="h-3.5 w-3.5 text-indigo-600 opacity-0 transition-opacity group-hover:opacity-100" />
                     </div>
                   </div>
                   <p className="truncate text-xs text-slate-700">{item.snippet}</p>
-                </div>
+                </button>
               ))}
             </div>
           </div>

@@ -6,7 +6,7 @@ import { SectionHeader } from './SectionHeader';
 const CREATOR_CONTRIBUTIONS = [
   {
     icon: Cpu,
-    bg: 'bg-[#EEF2FF] border-indigo-200',
+    target: '#detector',
     iconBg: 'bg-indigo-600 text-white',
     title: 'Hasnain-NB v2.0 Model',
     detail:
@@ -14,7 +14,7 @@ const CREATOR_CONTRIBUTIONS = [
   },
   {
     icon: Network,
-    bg: 'bg-[#ECFDF5] border-emerald-200',
+    target: '#architecture',
     iconBg: 'bg-emerald-600 text-white',
     title: 'Java RMI Distributed Architecture',
     detail:
@@ -22,7 +22,7 @@ const CREATOR_CONTRIBUTIONS = [
   },
   {
     icon: ShieldCheck,
-    bg: 'bg-[#FFFBEB] border-amber-200',
+    target: '#security',
     iconBg: 'bg-amber-600 text-white',
     title: 'Security & Resilience Design',
     detail:
@@ -37,6 +37,10 @@ const CreatorMonogram: React.FC = () => (
 );
 
 export const TeamSection: React.FC = () => {
+  const scrollTo = (id: string) => {
+    document.querySelector(id)?.scrollIntoView({ behavior: 'smooth' });
+  };
+
   return (
     <section id="team" className="relative bg-white py-20 sm:py-24">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -46,7 +50,6 @@ export const TeamSection: React.FC = () => {
           description="Original creator, distributed systems architect, and author of the Hasnain-NB v2.0 Naive Bayes spam classification engine."
         />
 
-        {/* Vivid Electric Indigo Feature Banner */}
         <motion.div
           initial={{ opacity: 0, y: 12 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -90,25 +93,30 @@ export const TeamSection: React.FC = () => {
             </div>
           </div>
 
-          {/* 3 Colorful Ownership Pillars */}
+          {/* Interactive 3 Ownership Pillars */}
           <div className="mt-7 grid gap-5 md:grid-cols-3">
             {CREATOR_CONTRIBUTIONS.map((item) => {
               const Icon = item.icon;
               return (
-                <div
+                <button
                   key={item.title}
-                  className="rounded-2xl border border-white/80 bg-white p-5 shadow-sm"
+                  type="button"
+                  onClick={() => scrollTo(item.target)}
+                  className="pressable studio-card-hover group cursor-pointer rounded-2xl border border-white/80 bg-white p-5 text-left shadow-sm"
                 >
-                  <div
-                    className={`mb-3 flex h-10 w-10 items-center justify-center rounded-xl ${item.iconBg}`}
-                  >
-                    <Icon className="h-5 w-5" />
+                  <div className="mb-3 flex items-center justify-between">
+                    <div
+                      className={`flex h-10 w-10 items-center justify-center rounded-xl ${item.iconBg}`}
+                    >
+                      <Icon className="h-5 w-5" />
+                    </div>
+                    <ArrowUpRight className="h-4 w-4 text-slate-400 transition-transform group-hover:translate-x-0.5 group-hover:text-slate-900" />
                   </div>
                   <h4 className="text-sm font-bold text-slate-900">{item.title}</h4>
                   <p className="mt-2 text-xs leading-relaxed text-slate-600">
                     {item.detail}
                   </p>
-                </div>
+                </button>
               );
             })}
           </div>
